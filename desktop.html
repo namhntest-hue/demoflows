@@ -55,7 +55,10 @@ window.RESP = (function () {
        thêm đuôi mới phải sửa CẢ HAI chỗ + vercel.json + CẢ 2 FILE.
        self: tên file của chính bản này (các màn KHÔNG có đuôi riêng quay về đó). */
     self: 'desktop.html',
-    routes: { tumi: { screen: 'plp', ctx: '{"m":{"type":"brand","brand":"TUMI"},"f":[]}' } },
+    routes: {
+      tumi: { screen: 'plp', ctx: '{"m":{"type":"brand","brand":"TUMI"},"f":[]}' },   // trang HÃNG TUMI (danh sách chuẩn như Versace)
+      'tumi-ca-nhan-hoa': { screen: 'tumiPersonal', ctx: '' },                          // 02/12/2026: trang biên tập "Cá nhân hoá" — màn riêng, vào từ ô shortcut của trang hãng
+    },
     alias: function () {
       var seg = (location.pathname || '').replace(/\/+$/, '').split('/').pop().toLowerCase();
       return Object.prototype.hasOwnProperty.call(R.routes, seg) ? seg : '';
@@ -1930,11 +1933,19 @@ window.RESP = (function () {
   /* Dòng hết hàng: LÙI cả ảnh lẫn chữ một bậc, nhưng CHỪA dòng báo đỏ và nút xoá
      ở độ đậm đầy đủ — hai thứ đó chính là việc người ta cần làm với dòng này.
      Làm mờ bằng opacity trên từng phần, KHÔNG phủ một lớp trắng lên cả dòng:
-     lớp phủ sẽ nuốt luôn cả nút xoá. */
+     lớp phủ sẽ nuốt luôn cả nút xoá.
+     02/12/2026: dòng hết hàng nay KHÔNG còn giá lẫn bộ đếm số lượng (lệnh user) nên hai luật mờ riêng cho `.price` / `.qty-btn` / `.qty` đã gỡ. */
   .cart-row.is-oos img,
-  .cart-row.is-oos .price,
   .cart-row.is-oos p:not(.text-destructive) { opacity: .45; }
-  .cart-row.is-oos .qty-btn, .cart-row.is-oos .qty { opacity: .35; }
+  /* 02/12/2026 (lệnh user: "bản desktop chưa làm giống mobile hả"): KHỐI "Sản phẩm không khả dụng" của giỏ DESKTOP — cùng cấu trúc với mobile (xem cartUnavailHTML), đứng ở CỘT TRÁI NGAY DƯỚI hộp Quà tặng theo đơn hàng (#orderGift), ngoài #cartList.
+     · Khe 16 phía trên (cùng khe giữa danh sách ↔ hộp quà); hàng tiêu đề là hàng "Chọn tất cả" thứ hai: đệm 16, kẻ đáy cùng loại kẻ giữa các món. Kẻ mảnh giữa các dòng khai lại ở đây vì luật kẻ của #cartList (.cart-row:not(:first-child)) không với tới khối này.
+     · Mặc định 1 món: dòng từ thứ 2 ẩn tới khi bấm "Xem thêm" (.is-open); nhãn đổi "Xem thêm" ↔ "Thu gọn" bằng hai span, không cần JS đổi chữ. Nút đứng cuối khối, kẻ mảnh phía trên — cùng kiểu nút chân hộp khuyến mãi. */
+  [data-screen="cart"] #cartUnavail { margin-top: 16px; }
+  [data-screen="cart"] #cartUnavail .um-head { border-bottom: 1px solid var(--unofficial-border-1); }
+  [data-screen="cart"] #unavailList .cart-row:not(:first-child) { border-top: 1px solid var(--unofficial-border-1); }
+  [data-screen="cart"] #cartUnavail:not(.is-open) #unavailList > .cart-row:nth-child(n+2) { display: none; }
+  [data-screen="cart"] #cartUnavail:not(.is-open) .um-open, [data-screen="cart"] #cartUnavail.is-open .um-closed { display: none; }
+  [data-screen="cart"] #cartUnavail .um-btn { padding: 12px 16px; border-top: 1px solid var(--unofficial-border-1); }
   .is-busy, .is-busy * { transition: opacity .12s ease; }
 
   /* ══ THANG CHU — 7 bac co/dong, ten theo VAI (04/09/2026, them .t-section-title 14/09) ═══
@@ -2140,7 +2151,7 @@ window.RESP = (function () {
      y chang · 2. dùng toàn bộ design system của mình · 3. làm web và mobile luôn"*. BỐ CỤC + ẢNH theo trang gốc (đo DOM ở 1440 bằng Browser pane); HÌNH THỨC = token / lớp chữ của DAFC (tiêu đề Libre
      `t-display-title` · `t-section-title`, thân Inter `t-multiline`, nhãn nhỏ HOA 500, nút `btn-p` / `btn-o`, nền `--general-secondary`, kẻ `--general-border`) — KHÔNG bê phông / cỡ chữ / màu của TUMI
      (quy ước 07/10: "theo trang tham chiếu / y chang" = BỐ CỤC, style giữ của dự án).
-     Thứ tự khối (dữ liệu ở BRAND_HUBS.TUMI, dựng ở screenBrandEditorial): 1 hero 400 cao tràn viền, chữ trắng canh giữa · 2 giới thiệu (tiêu đề + đoạn) + 4 ô vuông 217 khe 24 · 3 "Chữ nổi cổ điển": ảnh dọc
+     Thứ tự khối (dữ liệu ở TUMI_PERSONAL, dựng ở screenBrandEditorial): 1 hero 400 cao tràn viền, chữ trắng canh giữa · 2 giới thiệu (tiêu đề + đoạn) + 4 ô vuông 217 khe 24 · 3 "Chữ nổi cổ điển": ảnh dọc
      (1020:1508) TRÁI | cột chữ canh giữa + 4 hàng liên kết · 4 "Kim loại cao cấp": cột chữ TRÁI | ảnh vuông PHẢI + 3 hàng · 5 "Phối màu phụ kiện": ảnh tràn viền 2,508:1, chữ canh giữa trong 44% bên TRÁI + nút viền ·
      6 "Thêu chữ" · 7 "Khắc laser": nền xám liền nhau, mỗi khối = nửa ảnh vuông SÁT MÉP màn | nửa chữ canh giữa + nút đen, so le (ảnh trái / ảnh phải).
      Số đo gốc (khung 1410): hero 400 · khe giữa các khối 100 (→ bậc 96 = --spacing-24) · hai cột 553 + khe 32 trong khung 1138 (→ tối đa 1160) · hàng liên kết cao 104 (vòng tròn 48 + đệm 28) · ô giới thiệu 217 khe 24
@@ -3143,6 +3154,13 @@ window.RESP = (function () {
      là tấm tự rút. */
   #cartConfirm.cc-peek { pointer-events: none; }
   #cartConfirm.cc-peek .cc-panel { pointer-events: auto; }
+  /* 02/12/2026 — liên kết hành động của mini cart RỖNG. THEO FIGMA USER TỰ SỬA (khung `state=empty` 1909:167513 của bộ `minicart`,
+     user: "sài cái này nhé"): nằm TRONG thân tấm, dưới câu báo — KHÔNG còn nút đặc 48 ở chân (chân tấm ẩn khi rỗng). Nhãn =
+     text style `t-label-multiline` = Inter 12/18 · 500 · HOA · tracking .5 + GẠCH CHÂN, mực chính.
+     Họ NHÃN của STYLE-RULES §1.1: 500 và chữ hoa là MỘT CẶP (không 400 + hoa). Khai bằng class riêng chứ KHÔNG dùng
+     `font-medium`: bộ da quét mọi `.font-medium` về 400. Chuỗi gốc gõ thường vì là khoá i18n — hoa do text-transform.
+     (Câu báo phía trên KHÔNG cần class riêng: dùng `.t-block-title` = Libre 16/24 chữ thường, cùng mặt chữ với tiêu đề "Giỏ hàng".) */
+  .cc-empty-link { font-size: 12px; line-height: 18px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; text-decoration: underline; }
 
   /* ── Icon Tài khoản: dropdown khi RÊ CHUỘT ─────────────────────────────────
      Brief PDF trang 36 ("Hover vào Account xổ ra màn đăng nhập hoặc đăng ký
@@ -8281,6 +8299,45 @@ const PRODUCTS = [
   { img:'mb29-0.jpg', dept:'beauty', brand:'Molton Brown', name:'Sữa tắm Tea Ceremony 300ml', price:'880.000 ₫', sizes:['300 ml'], noHome:true },
   { img:'mb30-0.jpg', dept:'beauty', brand:'Molton Brown', name:'Nước hoa Tea Ceremony EDP 7,5ml', price:'540.000 ₫', sizes:['7,5 ml'], noHome:true },
   { img:'mb31-0.jpg', dept:'beauty', brand:'Molton Brown', name:'Bộ quà tặng Tea Ceremony', price:'1.190.000 ₫', sizes:['Set'], noHome:true },
+
+  /* ── TUMI (02/12/2026, lệnh user: "Mega menu > Brand listing tương tự Versace nhưng hình ảnh và sản phẩm là TUMI") ──────────────────────────────
+     26 SP DATA THẬT kéo từ shop.dafc.com.vn/brands/tumi.html (635 SKU màu · 213 tên): chọn 26 TÊN khác nhau trải đủ nhóm hàng (vali · balo · túi tote · túi đeo chéo · túi công sở · ví ·
+     thắt lưng · phụ kiện du lịch). Tên / giá / danh mục / ảnh (`tu<N>-0…3.jpg` từ cdn.dafc.com.vn, 4 góc) đúng như site; mỗi SP đúng MỘT màu (SKU màu anh em bỏ).
+     RIÊNG `off` / `was` (3 món: tu5 −10% · tu12 −15% · tu19 −20%) và `tag` là số TỰ TẠO để demo đủ trạng thái giá / nhãn — cùng nếp khối D&G. Đặt CUỐI mảng (index 79-104), KHÔNG chen vào giữa:
+     router PDP + quick add định danh sản phẩm bằng index. `noHome` = SKU chỉ sống ở trang hãng / PLP / tìm kiếm, KHÔNG lên các dải trang chủ. Gán danh mục / giới tính / thông tin ở mảng RIÊNG theo chỉ số. */
+  { img:'tu1-0.jpg', brand:'TUMI', name:'Vali xách tay mở rộng cỡ trung', price:'35.690.000 ₫', tag:'Best seller', sizes:['Onesize'], colors:[{name:'Xanh dương',hex:'#1c2333'}], line:'Alpha', noHome:true },
+  { img:'tu2-0.jpg', brand:'TUMI', name:'Balo laptop Detrick', price:'26.990.000 ₫', tag:'Best seller', sizes:['Onesize'], colors:[{name:'Nâu',hex:'#5a564f'}], line:'Alpha', noHome:true },
+  { img:'tu3-0.jpg', brand:'TUMI', name:'Túi tote Adatto', price:'27.890.000 ₫', tag:'Best seller', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], noHome:true },
+  { img:'tu4-0.jpg', brand:'TUMI', name:'Túi đeo chéo Teghan', price:'10.090.000 ₫', tag:'New arrival', sizes:['Onesize'], colors:[{name:'Xanh lá',hex:'#2b423e'}], line:'Voyageur', noHome:true },
+  { img:'tu5-0.jpg', brand:'TUMI', name:'Vali ký gửi cỡ trung', price:'33.790.000 ₫', off:'-10%', was:'37.544.000 ₫', sizes:['Onesize'], colors:[{name:'Xám',hex:'#746b67'}], line:'19 Degree Lite', noHome:true },
+  { img:'tu6-0.jpg', brand:'TUMI', name:'Balo du lịch Celina', price:'16.890.000 ₫', sizes:['Onesize'], colors:[{name:'Xanh lá',hex:'#2b3f3d'}], line:'Voyageur', noHome:true },
+  { img:'tu7-0.jpg', brand:'TUMI', name:'Túi đeo ngực phối balo Knight', price:'15.290.000 ₫', tag:'New arrival', sizes:['Onesize'], colors:[{name:'Nâu',hex:'#343431'}], line:'Alpha', noHome:true },
+  { img:'tu8-0.jpg', brand:'TUMI', name:'Túi tote Valetta cỡ trung', price:'15.290.000 ₫', sizes:['Onesize'], colors:[{name:'Kem',hex:'#b9a58e'}], line:'Voyageur', noHome:true },
+  { img:'tu9-0.jpg', brand:'TUMI', name:'Balo công sở Warren', price:'28.890.000 ₫', sizes:['Onesize'], colors:[{name:'Xanh lá',hex:'#32373a'}], noHome:true },
+  { img:'tu10-0.jpg', brand:'TUMI', name:'Túi duffel Reconnaissance', price:'18.690.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Alpha', noHome:true },
+  { img:'tu11-0.jpg', brand:'TUMI', name:'Túi đeo chéo Mayport', price:'10.090.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Alpha', noHome:true },
+  { img:'tu12-0.jpg', brand:'TUMI', name:'Túi công sở Avondale', price:'19.390.000 ₫', off:'-15%', was:'22.812.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], noHome:true },
+  { img:'tu13-0.jpg', brand:'TUMI', name:'Vali xách tay Léger cỡ nhỏ', price:'24.490.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Voyageur', noHome:true },
+  { img:'tu14-0.jpg', brand:'TUMI', name:'Balo cỡ lớn 25L', price:'16.890.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], noHome:true },
+  { img:'tu15-0.jpg', brand:'TUMI', name:'Túi đeo vai Olas cỡ nhỏ', price:'16.890.000 ₫', tag:'New arrival', sizes:['Onesize'], colors:[{name:'Nâu',hex:'#918576'}], line:'Olas', noHome:true },
+  { img:'tu16-0.jpg', brand:'TUMI', name:'Túi bucket Olas cỡ nhỏ', price:'16.890.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Olas', noHome:true },
+  { img:'tu17-0.jpg', brand:'TUMI', name:'Balo laptop Halsey', price:'13.490.000 ₫', sizes:['Onesize'], colors:[{name:'Xanh lá',hex:'#2b4540'}], line:'Voyageur', noHome:true },
+  { img:'tu18-0.jpg', brand:'TUMI', name:'Túi đeo ngực phối logo', price:'11.890.000 ₫', sizes:['Onesize'], colors:[{name:'Xanh lá',hex:'#2d3737'}], line:'Alpha', noHome:true },
+  { img:'tu19-0.jpg', brand:'TUMI', name:'Túi tote Q', price:'10.090.000 ₫', off:'-20%', was:'12.612.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Voyageur', noHome:true },
+  { img:'tu20-0.jpg', brand:'TUMI', name:'Túi công sở Academy', price:'16.890.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Alpha', noHome:true },
+  { img:'tu21-0.jpg', brand:'TUMI', name:'Ví đựng thẻ khóa kéo chữ L', price:'5.090.000 ₫', sizes:['Onesize'], colors:[{name:'Nâu',hex:'#714434'}], noHome:true },
+  { img:'tu22-0.jpg', brand:'TUMI', name:'Ví gập Global phối ngăn đựng thẻ rời', price:'6.090.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Alpha', noHome:true },
+  { img:'tu23-0.jpg', brand:'TUMI', name:'Ví cầm tay phối khóa kéo', price:'10.090.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], noHome:true },
+  { img:'tu24-0.jpg', brand:'TUMI', name:'Thắt lưng da phối khóa vuông', price:'6.690.000 ₫', sizes:['85','90','95','100','105'], colors:[{name:'Đen',hex:'#1a1a1a'}], noHome:true },
+  { img:'tu25-0.jpg', brand:'TUMI', name:'Ví hộ chiếu phối khóa kéo', price:'6.690.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], noHome:true },
+  { img:'tu26-0.jpg', brand:'TUMI', name:'Bình nước giữ nhiệt 500ml', price:'1.390.000 ₫', sizes:['Onesize'], colors:[{name:'Đỏ',hex:'#a72f2a'}], noHome:true },
+  /* 02/12/2026 (lượt 2): +6 SP để mỗi ô bộ sưu tập của dải shortcut có >= 4 SP — 3 vali 19 Degree Lite (mã kiểu 0374xx) + 3 SP Olas (0742xx), cùng nguồn DAFC; `line` = bộ sưu tập. */
+  { img:'tu27-0.jpg', brand:'TUMI', name:'Vali xách tay cỡ trung', price:'28.190.000 ₫', sizes:['Onesize'], colors:[{name:'Xám',hex:'#8d8173'}], line:'19 Degree Lite', noHome:true },
+  { img:'tu28-0.jpg', brand:'TUMI', name:'Vali xách tay cỡ lớn', price:'30.390.000 ₫', sizes:['Onesize'], colors:[{name:'Xám',hex:'#898179'}], line:'19 Degree Lite', noHome:true },
+  { img:'tu29-0.jpg', brand:'TUMI', name:'Vali ký gửi cỡ lớn', price:'35.690.000 ₫', sizes:['Onesize'], colors:[{name:'Xám',hex:'#817670'}], line:'19 Degree Lite', noHome:true },
+  { img:'tu30-0.jpg', brand:'TUMI', name:'Túi bucket Olas cỡ trung', price:'20.290.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Olas', noHome:true },
+  { img:'tu31-0.jpg', brand:'TUMI', name:'Ví nắp gập Olas cỡ nhỏ', price:'5.990.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Olas', noHome:true },
+  { img:'tu32-0.jpg', brand:'TUMI', name:'Ví đeo chéo Olas cỡ nhỏ', price:'6.690.000 ₫', sizes:['Onesize'], colors:[{name:'Đen',hex:'#1a1a1a'}], line:'Olas', noHome:true },
 ];
 /* ── Ảnh gallery từng sản phẩm — dùng CHUNG cho PDP và quick add ──
    DATA THẬT: đủ bộ ảnh từ trang chi tiết từng sản phẩm trên shop.dafc.com.vn
@@ -8330,6 +8387,42 @@ const PRODUCT_GALLERY = [
   ['z10-0.jpg', 'z10-1.jpg', 'z10-2.jpg', 'z10-3.jpg', 'z10-4.jpg', 'z10-5.jpg', 'z10-6.jpg', 'z10-7.jpg'],
   ['z11-0.jpg', 'z11-1.jpg', 'z11-2.jpg', 'z11-3.jpg', 'z11-4.jpg', 'z11-5.jpg', 'z11-6.jpg', 'z11-7.jpg'],
   ['z12-0.jpg', 'z12-1.jpg', 'z12-2.jpg', 'z12-3.jpg', 'z12-4.jpg', 'z12-5.jpg'],
+  /* idx 48-78 — Molton Brown (hàng làm đẹp): KHÔNG có bộ ảnh riêng, để null cho đúng vị trí. idx 79-104 — TUMI (02/12/2026): 4 góc / SP, ảnh thật từ cdn.dafc.com.vn. */
+  null, null, null, null, null, null, null, null, null, null, null,
+  null, null, null, null, null, null, null, null, null, null,
+  null, null, null, null, null, null, null, null, null, null,
+  ['tu1-0.jpg', 'tu1-1.jpg', 'tu1-2.jpg', 'tu1-3.jpg'],
+  ['tu2-0.jpg', 'tu2-1.jpg', 'tu2-2.jpg', 'tu2-3.jpg'],
+  ['tu3-0.jpg', 'tu3-1.jpg', 'tu3-2.jpg', 'tu3-3.jpg'],
+  ['tu4-0.jpg', 'tu4-1.jpg', 'tu4-2.jpg', 'tu4-3.jpg'],
+  ['tu5-0.jpg', 'tu5-1.jpg', 'tu5-2.jpg', 'tu5-3.jpg'],
+  ['tu6-0.jpg', 'tu6-1.jpg', 'tu6-2.jpg', 'tu6-3.jpg'],
+  ['tu7-0.jpg', 'tu7-1.jpg', 'tu7-2.jpg', 'tu7-3.jpg'],
+  ['tu8-0.jpg', 'tu8-1.jpg', 'tu8-2.jpg', 'tu8-3.jpg'],
+  ['tu9-0.jpg', 'tu9-1.jpg', 'tu9-2.jpg', 'tu9-3.jpg'],
+  ['tu10-0.jpg', 'tu10-1.jpg', 'tu10-2.jpg', 'tu10-3.jpg'],
+  ['tu11-0.jpg', 'tu11-1.jpg', 'tu11-2.jpg', 'tu11-3.jpg'],
+  ['tu12-0.jpg', 'tu12-1.jpg', 'tu12-2.jpg', 'tu12-3.jpg'],
+  ['tu13-0.jpg', 'tu13-1.jpg', 'tu13-2.jpg', 'tu13-3.jpg'],
+  ['tu14-0.jpg', 'tu14-1.jpg', 'tu14-2.jpg', 'tu14-3.jpg'],
+  ['tu15-0.jpg', 'tu15-1.jpg', 'tu15-2.jpg', 'tu15-3.jpg'],
+  ['tu16-0.jpg', 'tu16-1.jpg', 'tu16-2.jpg', 'tu16-3.jpg'],
+  ['tu17-0.jpg', 'tu17-1.jpg', 'tu17-2.jpg', 'tu17-3.jpg'],
+  ['tu18-0.jpg', 'tu18-1.jpg', 'tu18-2.jpg', 'tu18-3.jpg'],
+  ['tu19-0.jpg', 'tu19-1.jpg', 'tu19-2.jpg', 'tu19-3.jpg'],
+  ['tu20-0.jpg', 'tu20-1.jpg', 'tu20-2.jpg', 'tu20-3.jpg'],
+  ['tu21-0.jpg', 'tu21-1.jpg', 'tu21-2.jpg'],
+  ['tu22-0.jpg', 'tu22-1.jpg', 'tu22-2.jpg', 'tu22-3.jpg'],
+  ['tu23-0.jpg', 'tu23-1.jpg', 'tu23-2.jpg', 'tu23-3.jpg'],
+  ['tu24-0.jpg', 'tu24-1.jpg'],
+  ['tu25-0.jpg', 'tu25-1.jpg'],
+  ['tu26-0.jpg', 'tu26-1.jpg', 'tu26-2.jpg'],
+  ['tu27-0.jpg', 'tu27-1.jpg', 'tu27-2.jpg', 'tu27-3.jpg'],
+  ['tu28-0.jpg', 'tu28-1.jpg', 'tu28-2.jpg', 'tu28-3.jpg'],
+  ['tu29-0.jpg', 'tu29-1.jpg', 'tu29-2.jpg', 'tu29-3.jpg'],
+  ['tu30-0.jpg', 'tu30-1.jpg', 'tu30-2.jpg', 'tu30-3.jpg'],
+  ['tu31-0.jpg', 'tu31-1.jpg', 'tu31-2.jpg'],
+  ['tu32-0.jpg', 'tu32-1.jpg', 'tu32-2.jpg', 'tu32-3.jpg'],
 ];
 /* ── Mô tả sản phẩm — DỮ LIỆU THẬT, kéo từ shop.dafc.com.vn ──────────────
    Lượt 1 (05/08/2026) sửa cái sai nội dung: trước đó mô tả / bảo quản của 6 PDP
@@ -8362,6 +8455,16 @@ const CARE_SHOES = [
   'Vệ sinh bằng khăn vải cotton mềm',
   'Tránh tiếp xúc với chất lỏng, hoá chất (nước hoa, kem dưỡng da, keo xịt tóc, v.v.) và các sản phẩm có màu đậm (denim, jeans, v.v.), giấy báo, chứng từ,… để tránh lem màu, đặc biệt đối với sản phẩm da bóng.',
   'Tránh cho sản phẩm tiếp xúc với nhiệt độ cao và độ ẩm cao. Không dùng máy sấy khi sản phẩm bị ẩm ướt.',
+  'Xem thêm trên tag sản phẩm',
+];
+
+/* Bảo quản của hàng TUMI — trang DAFC dùng chung MỘT bộ bullet theo chất liệu (da · vải / nylon · vali cứng …) nên khai một lần rồi trỏ vào (như CARE_SHOES) — kéo 02/12/2026. */
+const CARE_TUMI = [
+  'Tránh cho sản phẩm tiếp xúc với nhiệt độ cao và độ ẩm cao vì sẽ làm biến dạng da. Không dùng máy sấy khi sản phẩm bị ẩm ướt.',
+  'Khi sản phẩm bị ẩm, dùng khăn mềm thấm khô sản phẩm, không chùi để tránh tạo vệt. Độn giấy và thêm hạt hút ẩm vào sản phẩm khi không sử dụng. Không cất sản phẩm da trong túi nilon, không thắt túi chống bụi quá chặt vì có thể gây ẩm mốc sản phẩm. Giữ sản phẩm trên mặt phẳng khi không sử dụng để giữ dáng cho sản phẩm.',
+  'Tránh tiếp xúc với chất lỏng, hoá chất (nước hoa, kem dưỡng da, keo xịt tóc, v.v.) và các sản phẩm có màu đậm (denim, jeans, v.v.), giấy báo, chứng từ,… để tránh lem màu, đặc biệt đối với sản phẩm da bóng.',
+  'Không để sản phẩm da gần các vật dụng sắt nhọn vì có thể làm hư hại sản phẩm. Không để son phấn, bút viết trực tiếp vào túi da, nên để vào túi nhỏ để tránh lem màu.',
+  'Thường xuyên lau chùi sản phẩm bằng khăn vải cotton mềm để tránh bụi bẩn. Nên sử dụng sản phẩm thường xuyên (ít nhất 1 lần mỗi tháng) để giữ độ bóng đẹp cho sản phẩm.',
   'Xem thêm trên tag sản phẩm',
 ];
 
@@ -9032,6 +9135,507 @@ const PRODUCT_INFO = [
       'Giặt khô: Kiểm tra nếu sản phẩm cần được giặt khô chuyên nghiệp.',
     ],
   },
+  /* idx 48-78 — Molton Brown: không có panel mô tả để kéo, để null cho đúng vị trí. idx 79-104 — TUMI (02/12/2026): mô tả / thông số / đặc điểm / bảo quản kéo từ trang chi tiết shop.dafc.com.vn;
+     2 SP (thắt lưng · bình nước) trang không có đủ mô tả / bảo quản nên để null (PDP bỏ hai tab, không dựng tab rỗng). */
+  null, null, null, null, null, null, null, null, null, null, null,
+  null, null, null, null, null, null, null, null, null, null,
+  null, null, null, null, null, null, null, null, null, null,
+  { // SP#80 (idx 79) — Vali xách tay mở rộng cỡ trung · 35.690.000 ₫
+    src: 'expandable-carry-on-02203400nvy-1',
+    sku: '02203400NVY',
+    desc: 'Được thiết kế dành cho những chuyến nghỉ ngơi cuối tuần và du lịch quốc tế. Với chất liệu nylon đạn đạo và polycarbonate FXT®, chiếc vali này là sự kết hợp giữa kiểu dáng và chức năng Alpha cổ điển với độ cứng và độ bền bỉ cao.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','02203400NVY - ID: 1204866'],
+      ['Chất liệu','90% Acrylic, 8% Ball.Nylon, 2% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Thái Lan'],
+      ['Kích thước','C56 x R35.5 x D23 (cm)'],
+      ['Độ rộng tối đa','28 (cm)'],
+      ['Khối lượng','4.6 (kg)'],
+      ['Sức chứa','35 (L)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Tích hợp khóa kép kết hợp TSA', 'Ngăn chữ U lớn phía trước', 'Ngăn trước có khóa kéo thẳng', 'Khóa kéo mở rộng (lên đến 2” hoặc 5 cm)', 'Tay cầm có thể thu gọn', 'Tay nắm phía dưới', 'Bánh xe xoay kép', 'Tay kéo 3 đoạn', 'Tag hành lý', 'TUMI Tracer®', 'Tag da', 'Dây đai', 'Giá treo đồ'],
+    care: CARE_TUMI,
+  },
+  { // SP#81 (idx 80) — Balo laptop Detrick · 26.990.000 ₫
+    src: 'detrick-laptop-backpack-0232832tpmt',
+    sku: '0232832TPMT',
+    desc: 'Lấy cảm hứng từ trang phục ngoài trời vùng Alpine, chiếc balo đa dụng này được chế tác từ chất liệu ballistic ripstop siêu nhẹ với họa tiết chần bông hình kim cương. Thiết kế mở kiểu vali cùng ngăn trước tiện lợi giúp bạn dễ dàng tiếp cận những vật dụng thường dùng nhất.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0232832TPMT - ID: 1230341'],
+      ['Chất liệu','50% Nylon, 40% Ballistic Nylon,5% Polyester,5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C48.5 x R31 x D20.5 (cm)'],
+      ['Khối lượng','1.679 (kg)'],
+      ['Phù hợp với laptop size','17"'],
+    ],
+    features: ['Ngăn chính đóng mở bằng khóa kéo', 'Ngăn đựng laptop có đệm bảo vệ phía sau với khóa kéo (phù hợp cho thiết bị có màn hình đến 17")', 'Tay xách phía trên và bên hông bằng dây webbing phối chi tiết da', 'Ngăn co giãn bên hông trái', 'Ngăn khóa kéo hình chữ U phía trước', 'Ngăn khóa kéo dọc phía trước', 'Ngăn khóa kéo cỡ lớn phía trước', 'Ngăn truy cập nhanh phía sau với khóa bấm nam châm ẩn', 'Tay cầm phía đáy', 'Hệ thống vòng daisy chain tương thích với TUMI+ (bán riêng, xem thêm bên dưới)', 'Dây đai ngực có thể tháo rời và điều chỉnh', 'Patch da có thể khắc tên', 'Thẻ hành lý', 'Đai gắn vali Add-a-Bag'],
+    care: CARE_TUMI,
+  },
+  { // SP#82 (idx 81) — Túi tote Adatto · 27.890.000 ₫
+    src: 'adatto-tote-0336001d',
+    sku: '0336001D',
+    desc: 'Mềm mại, nhẹ nhàng và thanh lịch trong từng chuyển động, Adatto được đặt tên theo sự dễ dàng khi sử dụng – hình mẫu của sự thoải mái. Chất liệu da vân mịn tạo nên phom dáng vững chãi cùng vẻ sang trọng vượt thời gian.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0336001D - ID: 1233936'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Ý'],
+      ['Kích thước','C32 x R45.5 x D14 (cm)'],
+      ['Khối lượng','0.77 (kg)'],
+    ],
+    features: ['Ngăn chính đóng mở bằng nút bấm nam châm', 'Quai đeo vai bằng da (Độ dài tối đa: 25.5 cm)', 'Dây đai và khóa gài điều chỉnh 4 nấc', 'Khoen chữ D', '2 ngăn treo', 'TUMI Tracer®'],
+    care: CARE_TUMI,
+  },
+  { // SP#83 (idx 82) — Túi đeo chéo Teghan · 10.090.000 ₫
+    src: 'teghan-crossbody-0196692alpg',
+    sku: '0196692ALPG',
+    desc: 'Mẫu túi đeo chéo Teghan được thiết kế với phong cách thanh lịch và kiểu dáng nhỏ gọn. Chi tiết viền da kết hợp với nhiều ngăn tiện lợi hoàn thiện ở cả mặt trong và mặt ngoài. Đây chắc chắn là một lựa chọn hoàn hảo cho nhu cầu sử dụng hàng ngày.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0196692ALPG - ID: 1230409'],
+      ['Chất liệu','90% Nylon, 10% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C16 x R21 x D5.75 (cm)'],
+      ['Khối lượng','0.38 (kg)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo đôi', 'Ngăn chữ U phía trước sử dụng khóa kéo đôi', 'Ngăn mở phía sau với nút bấm nam châm ẩn', 'Quai cầm tay bằng da có thể thu gọn', 'Dây đeo chéo có thể điều chỉnh độ dài và tháo rời (Độ dài lên đến 66 cm)', 'Charm da có thể tháo rời', '4 chân đế kim loại', 'Ngăn khóa kéo', 'Ngăn đựng thiết bị công nghệ', 'Móc chìa khóa', 'TUMI Tracer®', 'Ngăn da đựng thẻ'],
+    care: CARE_TUMI,
+  },
+  { // SP#84 (idx 83) — Vali ký gửi cỡ trung · 33.790.000 ₫
+    src: 'medium-checked-037403titg',
+    sku: '037403TITG',
+    desc: 'TUMI đã tinh chỉnh những đường cong mang tính biểu tượng của chiếc vali 19 Degree Lite, khiến chúng nhẹ hơn bao giờ hết. Mỗi chi tiết đều được chế tác tỉ mỉ để mang đến sự hoàn hảo, từ lớp vỏ Tegris® bền bỉ đến không gian nội thất được thiết kế tối ưu cho mọi hành trình, giúp bạn đóng gói nhiều hơn và mang vác nhẹ hơn.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','037403TITG - ID: 1202608'],
+      ['Chất liệu','98% Polypropylene, 2% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Thái Lan'],
+      ['Kích thước','C66 x R46.5 x D28 (cm)'],
+      ['Khối lượng','4.11 (kg)'],
+      ['Sức chứa','65 (L)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Tag hành lý', 'Patch da', 'Tấm bảo vệ ở các góc, hạn chế va đập', 'Tay kéo 3 đoạn', 'Tay cầm phía trên có thể thu gọn', '4 bánh xe', 'Tích hợp ổ khóa TSA', 'Khóa kéo mở rộng khoang vali', 'TUMI Tracer®', 'Đai cố định hành lý', 'Ngăn đôi có khóa kéo', 'Ngăn chéo có khóa kéo'],
+    care: CARE_TUMI,
+  },
+  { // SP#85 (idx 84) — Balo du lịch Celina · 16.890.000 ₫
+    src: 'celina-travel-backpack-0196600alpg',
+    sku: '0196600ALPG',
+    desc: 'Được thiết kế để giúp mọi hành trình và việc di chuyển hằng ngày trở nên thuận tiện hơn, chiếc balo gọn gàng này sở hữu ngăn đựng laptop, các ngăn đa năng bên trong cùng các ngăn khóa kéo bên ngoài giúp dễ dàng tiếp cận những vật dụng thiết yếu.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0196600ALPG - ID: 1230398'],
+      ['Chất liệu','95% Nylon, 5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C40.5 x R27 x D16.5 (cm)'],
+      ['Khối lượng','0.92 (kg)'],
+      ['Sức chứa','44.71 (L)'],
+      ['Phù hợp với laptop size','15"'],
+    ],
+    features: ['Ngăn chính đóng mở bằng khóa kéo đôi', 'Ngăn đựng laptop có đệm bảo vệ với khóa kéo (phù hợp cho laptop PC 15" hoặc MacBook 16")', 'Tay cầm phía trên bằng da', 'Ngăn khóa kéo hình chữ U phía trước', '2 ngăn khóa kéo phía trước', 'Lối vào ngăn chính phía trước bằng khóa kéo', 'Ngăn khóa kéo bên hông', 'Ngăn đựng bình nước chống nước bên hông với khóa kéo đôi', 'Dây đeo balo có đệm, điều chỉnh được, tích hợp khoen chữ D và vòng gắn tương thích với một số phụ kiện TUMI+*', 'Ngăn đựng điện thoại truy cập nhanh', 'Charm da có thể khắc tên, tháo rời', 'Dây đai Add-a-Bag', '*Bán riêng', 'Ngăn khóa kéo'],
+    care: CARE_TUMI,
+  },
+  { // SP#86 (idx 85) — Túi đeo ngực phối balo Knight · 15.290.000 ₫
+    src: 'knight-sling-backpack-0232743tpmt',
+    sku: '0232743TPMT',
+    desc: 'Chiếc túi này có thể chuyển đổi từ túi đeo ngực sang balo nhờ dây đeo vai từ tính có thể tách rời. Lấy cảm hứng từ trang phục ngoài trời vùng Alpine, sản phẩm được chế tác từ chất liệu ballistic ripstop siêu nhẹ với họa tiết chần bông hình kim cương.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0232743TPMT - ID: 1230338'],
+      ['Chất liệu','50% Nylon, 40% Ballistic Nylon,5% Polyester,5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C35.5 x R23 x D10.75 (cm)'],
+      ['Khối lượng','0.862 (kg)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Dây đeo ba lô sử dụng nam châm, có thể mang như túi đeo ngực', '2 ngăn bên hông có khóa kéo (1 ngăn có lớp lót chống thấm nước)', 'Ngăn mở phía sau', 'Hệ thống "daisy chain" ở phía trên, bên trái và phải tương thích với các sản phẩm TUMI+ chọn lọc*', 'Tag hành lý', '*Bán riêng', 'Ngăn đựng máy tính bảng có đệm', '2 ngăn đựng thẻ', 'Quai đựng bút', 'Móc chìa khóa', 'TUMI Tracer®'],
+    care: CARE_TUMI,
+  },
+  { // SP#87 (idx 86) — Túi tote Valetta cỡ trung · 15.290.000 ₫
+    src: 'valetta-medium-tote-0196722oat',
+    sku: '0196722OAT',
+    desc: 'Mang dáng vẻ hiện đại của chiếc túi tote cổ điển, chiếc túi tote Valetta gọn nhẹ này có kích thước hoàn hảo để chứa toàn bộ những thứ cần thiết trong ngày. Túi tote Veletta chính là một chiếc túi vừa phong cách vừa đảm bảo tính ứng dụng cao.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0196722OAT - ID: 1230417'],
+      ['Chất liệu','90% Nylon, 10% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C26.5 x R40.5 x D11.5 (cm)'],
+      ['Khối lượng','1.026 (kg)'],
+      ['Phù hợp với laptop size','13"'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Quai xách bằng da (Độ dài: 23 cm)', 'Dây đeo vai bằng vải có thể điều chỉnh độ dài và tháo rời (Độ dài lên đến 66 cm)', 'Ngăn đựng điện thoại có khóa nam châm ẩn', 'Charm da có thể tháo rời', '2 chân đế bằng da', 'Ngăn khóa kéo phía sau có thể mở từ đáy để chuyển đổi thành quai "Add-a-Bag", giúp gắn túi vào vali', 'Ngăn khóa kéo phía trước', 'Ngăn đựng laptop có đệm và khóa kéo (vừa màn hình PC 13" hoặc MacBook 14")', 'Ngăn da đựng thẻ', 'Ngăn khóa kéo', 'TUMI Tracer® ẩn dưới nắp da', '2 ngăn đựng thiết bị công nghệ', 'Quai da đựng bút'],
+    care: CARE_TUMI,
+  },
+  { // SP#88 (idx 87) — Balo công sở Warren · 28.890.000 ₫
+    src: 'warren-laptop-backpack-06302023pnbm',
+    sku: '06302023PNBM',
+    desc: 'Mang theo mọi vật dụng cần thiết cho công việc và những chuyến đi, bao gồm laptop lên đến 16 inch, với thiết kế thực dụng và tinh tế này. Sản phẩm được hoàn thiện chỉn chu cả bên trong lẫn bên ngoài, nổi bật với các chi tiết da vân sỏi dập nổi cao cấp.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','06302023PNBM - ID: 1230376'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C43 x R30.5 x D12.75 (cm)'],
+      ['Khối lượng','1.624 (kg)'],
+      ['Phù hợp với laptop size','15"'],
+    ],
+    features: ['Ngăn chính đóng mở bằng khóa kéo', 'Ngăn đựng laptop có đệm bảo vệ với khóa kéo (phù hợp cho laptop PC 15" hoặc MacBook 16")', 'Ngăn khóa kéo hình chữ U phía trước', 'Ngăn khóa kéo thẳng phía trước', 'Ngăn hở phía sau với khóa bấm nam châm', 'Tay cầm trên bằng da có thể thu gọn', 'Dây đeo balo có đệm phối chi tiết da, có thể điều chỉnh', 'Mặt lưng lưới có đệm tạo cảm giác thoải mái và hỗ trợ tối ưu', 'Đai gắn vali Add-a-Bag', 'Thẻ hành lý', 'Patch da có thể khắc tên', 'Ngăn đệm đựng máy tính bảng', 'Ngăn khóa kéo', '3 ngăn hở'],
+    care: CARE_TUMI,
+  },
+  { // SP#89 (idx 88) — Túi duffel Reconnaissance · 18.690.000 ₫
+    src: 'reconnaissance-duffel-0232845d-2',
+    sku: '0232845D',
+    desc: 'Tối giản nhưng bền bỉ, chiếc túi duffel này sở hữu ngăn chính rộng rãi, lý tưởng cho những chuyến đi cuối tuần. Được chế tác từ chất liệu ballistic nylon đặc trưng của TUMI, thiết kế đảm bảo độ bền cao, sẵn sàng đồng hành qua nhiều hành trình.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0232845D - ID: 1233940'],
+      ['Chất liệu','90% Ballistic Nylon, 5% Polyurethane Fibre, 5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C30.5 x R53.5 x D24 (cm)'],
+      ['Khối lượng','1.5 (kg)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Tay cầm bọc da', 'Dây đeo vai có thể tháo rời', 'Ngăn khóa kéo phía trước', 'Ngăn khóa kéo phía sau', 'Ngăn trước có khóa nam châm ẩn', '5 chân đế', 'Hệ thống "daisy chain" tương thích với các phụ kiện TUMI+ (Bán riêng)', 'Ngăn chống thấm có khóa kéo để đựng bình nước', 'Patch da có thể khắc tên', 'Thẻ hành lý', 'Quai "Add-a-Bag"', '2 ngăn mở', 'Ngăn khóa kéo'],
+    care: CARE_TUMI,
+  },
+  { // SP#90 (idx 89) — Túi đeo chéo Mayport · 10.090.000 ₫
+    src: 'mayport-crossbody-0232830d-3',
+    sku: '0232830D',
+    desc: 'Được thiết kế cho nhu cầu di chuyển trong thành phố, mẫu túi đa năng này sở hữu nhiều ngăn khoa học để sắp xếp đồ đạc một cách ngăn nắp. Có thể đeo chéo với dây đeo tùy chỉnh hoặc dùng như ví cầm tay.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0232830D - ID: 1230340'],
+      ['Chất liệu','95% Ballistic Nylon,5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C14.5 x R22 x D6.25 (cm)'],
+      ['Khối lượng','0.45 (kg)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Tag hành lý', 'Dây đeo vai có thể điều chỉnh độ dài và tháo rời', 'Quai đeo cổ tay có thể thu gọn', 'Ngăn đựng điện thoại có nút nam châm', 'Hệ thống khóa tương thích với các sản phẩm TUMI+ chọn lọc*', '*Bán riêng', 'Móc chìa khóa', 'Quai đựng bút', 'Ngăn có khóa kéo', 'TUMI Tracer®'],
+    care: CARE_TUMI,
+  },
+  { // SP#91 (idx 90) — Túi công sở Avondale · 19.390.000 ₫
+    src: 'avondale-top-zip-brief-06602052d',
+    sku: '06602052D',
+    desc: 'Với thiết kế thanh lịch và linh hoạt, đây là chiếc cặp xách sẽ đồng hành cùng bạn mỗi ngày. Với những đường nét tinh xảo và tính thẩm mỹ tối giản, chiếc cặp này được thiết kế hợp lý để sắp xếp những vật dụng cần thiết cho công việc và chứa được máy tính xách tay lên đến 16 inch.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','06602052D - ID: 1225042'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Kích thước','C30.5 x R40.5 x D8.25 (cm)'],
+      ['Khối lượng','1.42 (kg)'],
+      ['Phù hợp với laptop size','15"'],
+    ],
+    features: ['Sử dụng khóa kéo phía trên', 'Tay cầm bằng da', 'Dây đeo vai có đệm có thể điều chỉnh và tháo rời', '2 ngăn có khóa kéo thẳng', 'Quai "Add-a-Bag"', 'Tag hành lý', 'Ngăn đựng laptop có đệm (vừa với màn hình PC 15” hoặc MacBook 16”)', 'Ngăn có khóa kéo', '4 ngăn mở', '2 ngăn đựng thẻ', '2 quai đựng bút', 'Móc chìa khóa', 'TUMI Tracer®'],
+    care: CARE_TUMI,
+  },
+  { // SP#92 (idx 91) — Vali xách tay Léger cỡ nhỏ · 24.490.000 ₫
+    src: 'leger-compact-carry-on-0196685dgld',
+    sku: '0196685DGLD',
+    desc: 'Nhẹ và được thiết kế tinh gọn, đây là người bạn đồng hành lý tưởng cho những chuyến đi. Bên trong có đủ không gian cho đồ dùng cá nhân, quần áo, đồng thời giữ an toàn cho laptop và các thiết bị công nghệ.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0196685DGLD - ID: 1225086'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Kích thước','C40.5 x R35.5 x D20.5 (cm)'],
+      ['Khối lượng','3.07 (kg)'],
+      ['Sức chứa','21 (L)'],
+      ['Phù hợp với laptop size','14"'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo đôi (có khóa an toàn)', 'Tay cầm bọc da', 'Patch monogram', 'Thẻ hành lý', 'Ngăn khóa kéo phía trước', 'Ngăn chữ U phía trước sử dụng khóa kéo đôi', 'Tích hợp khóa TSA', 'Quai "Add-a-Bag" đàn hồi', '4 bánh xe xoay kép', 'Tay kéo 5 đoạn', 'TUMI Tracer®', 'Ngăn đựng máy tính bảng có đệm lót', 'Ngăn da đựng thẻ', 'Khuy bấm giúp cố định vách ngăn khóa kéo toàn phần khi mở từ nắp trước'],
+    care: CARE_TUMI,
+  },
+  { // SP#93 (idx 92) — Balo cỡ lớn 25L · 16.890.000 ₫
+    src: 'large-backpack-25l-0335001drfl',
+    sku: '0335001DRFL',
+    desc: 'Được tối ưu cho sự tiện lợi và thiết kế theo dáng chuyển động, chiếc balo hàng ngày rộng rãi này chứa được laptop, bình nước và các thiết bị công nghệ khác. Phong cách tối giản với các chi tiết phản quang, được chế tác với dung tích 25L đáp ứng mọi nhu cầu đóng gói từ cuối tuần đến ngày thường.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0335001DRFL - ID: 1232925'],
+      ['Chất liệu','45%Nyl, 45% Polyester, 5%Spandex, 5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C45.5 x R30 x D18 (cm)'],
+      ['Khối lượng','1.316 (kg)'],
+      ['Phù hợp với laptop size','15"'],
+    ],
+    features: ['Ngăn chính đóng mở bằng khóa kéo', 'Ngăn laptop có đệm, đóng mở bằng khóa kéo phía sau (đựng vừa màn hình PC 15" hoặc MacBook 16")', 'Quai xách trên bằng vải có đệm', 'Dây đeo balo có đệm, điều chỉnh được, phối điểm nhấn da', 'Ngăn khóa kéo trên dây đeo balo', 'Mặt lưng êm ái', 'Ngăn nắp phía trước đóng bằng nút nam châm ẩn', 'Ngăn khóa kéo có lớp lót microfiber', 'Ngăn khóa kéo chéo', 'Ngăn khóa kéo chéo chống thấm nước', 'Quai gắn thêm túi (Add-a-Bag)', 'Patch monogram', '4 ngăn mở', 'Ngăn thun đựng AirTag®'],
+    care: CARE_TUMI,
+  },
+  { // SP#94 (idx 93) — Túi đeo vai Olas cỡ nhỏ · 16.890.000 ₫
+    src: 'olas-small-shoulder-bag-074200tp',
+    sku: '074200TP',
+    desc: 'Chinh phục với vẻ đẹp tinh giản, mẫu túi đeo vai Olas từ da cao cấp này được trang trí chi tiết kim loại ở trung tâm, với những đường nét mềm mại đặc trưng, tạo nên điểm nhấn thanh lịch cho bất kỳ outfit nào.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','074200TP - ID: 1230349'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Indonesia'],
+      ['Kích thước','C16.5 x R19.5 x D6 (cm)'],
+      ['Khối lượng','0.621 (kg)'],
+    ],
+    features: ['Ngăn chính với nắp gập và khóa bấm nam châm ẩn', 'Dây đeo vai bằng da có thể điều chỉnh (độ thả từ 48.3 cm đến 66 cm)', 'Ngăn hở phía sau', 'Ngăn hở phía sau', 'Ngăn đựng thẻ', 'TUMI Tracer® ẩn dưới nắp da'],
+    care: CARE_TUMI,
+  },
+  { // SP#95 (idx 94) — Túi bucket Olas cỡ nhỏ · 16.890.000 ₫
+    src: 'olas-small-bucket-bag-074204d',
+    sku: '074204D',
+    desc: 'Tối giản ở mức tinh tế nhất, Olas tái định nghĩa vẻ thanh lịch. Kết hợp giữa thiết kế hiện đại, da cao cấp và chi tiết kim loại trung tâm mang những đường nét đặc trưng của TUMI, chiếc túi bucket rộng rãi này mang đến sự tinh tế cho mỗi ngày.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','074204D - ID: 1230350'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Indonesia'],
+      ['Kích thước','C22 x R24 x D12 (cm)'],
+      ['Khối lượng','0.681 (kg)'],
+    ],
+    features: ['Ngăn chính với khóa bấm nam châm', 'Tay cầm phía trên bằng da có thể gập xuống (độ thả 22.9 cm)', 'Dây đeo vai bằng da có thể tháo rời và điều chỉnh (độ thả 129.5 cm)', 'Ngăn hở kèm khóa bấm', '2 ngăn bên hông', 'Khoen D để gắn túi phụ kiện', 'Túi da tháo rời kèm móc khóa carabiner (dùng để đựng son môi, thẻ hoặc tiền lẻ)'],
+    care: CARE_TUMI,
+  },
+  { // SP#96 (idx 95) — Balo laptop Halsey · 13.490.000 ₫
+    src: 'halsey-laptop-backpack-0196601alpg',
+    sku: '0196601ALPG',
+    desc: 'Mềm mại và rộng rãi, chiếc balo trọng lượng nhẹ này là lựa chọn lý tưởng cho nhu cầu sử dụng hằng ngày cũng như du lịch. Không gian bên trong được bố trí hợp lý với các ngăn đa năng giúp sắp xếp đồ dùng cá nhân gọn gàng và dễ dàng lấy ra khi cần.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0196601ALPG - ID: 1230401'],
+      ['Chất liệu','95% Nylon, 5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C37 x R29 x D14 (cm)'],
+      ['Khối lượng','0.754 (kg)'],
+      ['Phù hợp với laptop size','14"'],
+    ],
+    features: ['Ngăn chính đóng mở bằng khóa kéo đôi', 'Ngăn đựng laptop có đệm bảo vệ với khóa kéo (phù hợp cho thiết bị có màn hình đến 14")', 'Tay cầm phía trên bằng da', 'Ngăn khóa kéo phía trước', 'Ngăn khóa kéo hình chữ U phía trước', 'Lối vào ngăn đựng bình nước chống nước có thể gập gọn bên trong', 'Ngăn đựng điện thoại truy cập nhanh', 'Dây đeo balo có đệm, điều chỉnh được, tích hợp khoen chữ D và vòng gắn tương thích với một số phụ kiện TUMI+*', 'Charm da có thể khắc tên, tháo rời', 'Dây đai Add-a-Bag', '*Bán riêng', 'Ngăn khóa kéo', 'Ngăn hở', '2 ngăn đựng thiết bị công nghệ'],
+    care: CARE_TUMI,
+  },
+  { // SP#97 (idx 96) — Túi đeo ngực phối logo · 11.890.000 ₫
+    src: 'logo-sling-02203729dpn4',
+    sku: '02203729DPN4',
+    desc: 'Được thiết kế dành cho những ai luôn mong đợi nhiều hơn trong mỗi hành trình. Vào những ngày chỉ cần mang theo các vật dụng thiết yếu, chiếc túi đeo ngực tinh gọn này sẽ là lựa chọn hoàn hảo. Thiết kế thông minh giúp sắp xếp đồ dùng dễ dàng cùng ngăn đựng điện thoại truy cập nhanh tiện lợi.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','02203729DPN4 - ID: 1230369'],
+      ['Chất liệu','95% Ballistic Nylon, 5% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Thái Lan'],
+      ['Kích thước','C32 x R18.5 x D7.5 (cm)'],
+      ['Khối lượng','0.59 (kg)'],
+    ],
+    features: ['Ngăn chính đóng mở bằng khóa kéo', 'Ngăn khóa kéo', 'Ngăn đựng điện thoại truy cập nhanh với khóa bấm nam châm', 'Patch da có thể khắc tên', 'Thẻ hành lý', 'Ngăn khóa kéo', 'Ngăn đựng thiết bị công nghệ', 'Ngăn co giãn', 'Ngăn ẩn phía sau patch da', 'Dây móc chìa khóa', 'TUMI Tracer®'],
+    care: CARE_TUMI,
+  },
+  { // SP#98 (idx 97) — Túi tote Q · 10.090.000 ₫
+    src: 'q-tote-bag-0196720dgm-2',
+    sku: '0196720DGM',
+    desc: 'Khi nhắc đến chiếc túi tote “chuẩn mực”, mẫu tote Q chính là hình mẫu tiêu biểu. Thiết kế gọn gàng nhưng đầy đủ tính năng – từ móc khóa tiện lợi đến quai "Add-a-Bag" – lý tưởng cho cả những chuyến đi xa lẫn sử dụng hằng ngày.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0196720DGM - ID: 1232967'],
+      ['Chất liệu','80% Nylon, 20% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C31 x R50 x D13 (cm)'],
+      ['Khối lượng','0.52 (kg)'],
+    ],
+    features: ['Ngăn chính cài khóa kéo đôi', 'Ngăn mở', 'Quai đeo vai bằng da (Độ dài: 25 cm)', 'Chân đế túi bằng da', 'Quai "Add-a-Bag"', 'Khoen chữ D', 'Patch da có thể khắc tên', 'Đồng xu may mắn', 'Ngăn khóa kéo', 'Ngăn đựng thiết bị công nghệ', 'Ngăn đựng bút', 'TUMI Tracer®', 'Móc chìa khóa', 'Ví đựng thẻ rời'],
+    care: CARE_TUMI,
+  },
+  { // SP#99 (idx 98) — Túi công sở Academy · 16.890.000 ₫
+    src: 'academy-briefcase-0232790d-2',
+    sku: '0232790D',
+    desc: 'Tất cả những nét đẹp cổ điển của chiếc cặp da thanh lịch đều hội tụ trong phom dáng nhỏ gọn này. Mỏng nhẹ và được sắp xếp hợp lý, chiếc cặp sở hữu các ngăn riêng dành cho laptop và máy tính bảng, cùng nhiều ngăn nhỏ đa năng khác cũng như dây đeo vai có thể tháo rời linh hoạt.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0232790D - ID: 1232865'],
+      ['Chất liệu','95% Ballistic Nylon, 3% Leather, 2% Polyurethane Fibre'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Trung Quốc'],
+      ['Kích thước','C30 x R39.5 x D5 (cm)'],
+      ['Độ rộng tối đa','28 (cm)'],
+      ['Khối lượng','1.18 (kg)'],
+      ['Phù hợp với laptop size','15"'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Quai cầm bằng da', 'Dây đeo vai có đệm, có thể tháo rời', 'Hệ thống "daisy chain" ở mặt trước tương thích với các sản phẩm TUMI+ chọn lọc*', '2 ngăn chữ L có khóa phía trước', 'Ngăn phía trước sử dụng nút bấm nam châm ẩn', 'Ngăn phía sau có khóa kéo', 'Quai "Add-A-Bag"', 'Tag hành lý', '*Bán riêng', '2 ngăn đựng thẻ', 'Ngăn đựng thiết bị công nghệ', 'Ngăn có khóa kéo', 'Ngăn mở'],
+    care: CARE_TUMI,
+  },
+  { // SP#100 (idx 99) — Ví đựng thẻ khóa kéo chữ L · 5.090.000 ₫
+    src: 'l-zip-card-case-01262223cg',
+    sku: '01262223CG',
+    desc: 'Đề cao tính thực dụng trong thiết kế, chiếc ví da cao cấp này sở hữu 5 ngăn đựng thẻ cùng ngăn đựng tiền khóa kéo chữ L tiện lợi. Giúp bạn mang theo mọi vật dụng cần thiết một cách gọn gàng và phong cách.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','01262223CG - ID: 1230347'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C7.5 x R12.75 x D1.5 (cm)'],
+      ['Khối lượng','0.045 (kg)'],
+    ],
+    features: ['Ngăn khóa kéo chữ L', '4 ngăn đựng thẻ', 'Ngăn đựng thẻ ẩn'],
+    care: CARE_TUMI,
+  },
+  { // SP#101 (idx 100) — Ví gập Global phối ngăn đựng thẻ rời · 6.090.000 ₫
+    src: 'global-removable-passcase-01192235d2-2',
+    sku: '01192235D2',
+    desc: 'Thiết kế tinh tế thuộc Bộ sưu tập Alpha được cải tiến với hai ngăn đựng tiền, tám ngăn đựng thẻ và nhiều ngăn đựng biên lai. Ví gồm hai ngăn đựng thẻ và hai ngăn đựng chứng minh nhân dân đi kèm với túi nhỏ có thể tháo rời độc đáo. Ngoài ra, khe đựng thẻ ẩn được trang bị là không gian bí mật giúp bạn bảo quản giấy tờ quan trọng.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','01192235D2 - ID: 1232878'],
+      ['Chất liệu','90% Nylon, 10% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C9.5 x R12 x D2.5 (cm)'],
+      ['Khối lượng','0.11 (kg)'],
+    ],
+    features: ['2 ngăn đựng tiền', '8 ngăn đựng thẻ', '2 ngăn hở', 'Ngăn có thể tháo rời: 2 ngăn đựng căn cước, 2 ngăn đựng thẻ, ngăn hở'],
+    care: CARE_TUMI,
+  },
+  { // SP#102 (idx 101) — Ví cầm tay phối khóa kéo · 10.090.000 ₫
+    src: 'zip-clutch-01262224ds',
+    sku: '01262224DS',
+    desc: 'Da vân sần cao cấp kết hợp cùng tính năng vượt trội trong thiết kế nhỏ gọn này. Với nhiều ngăn đựng thẻ và ngăn chứa các vật dụng thiết yếu như kẹo cao su hoặc AirPods, chiếc ví cầm tay này là lựa chọn hoàn hảo cho những phụ kiện nhỏ hằng ngày.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','01262224DS - ID: 1230348'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C22 x R14.5 x D4.5 (cm)'],
+      ['Khối lượng','0.508 (kg)'],
+    ],
+    features: ['Ngăn trước đóng mở bằng khóa kéo', 'Ngăn sau đóng mở bằng khóa kéo', 'Quai cầm tay bằng da có thể thu gọn', '4 ngăn hở', 'Ngăn hở', 'Ngăn đựng phụ kiện', 'Ngăn hở lót microfiber', '14 ngăn đựng thẻ', 'Ngăn khóa kéo', 'Ngăn đựng AirTag®', 'Quai đựng bút', 'TUMI Tracer®', '*AirTag® là nhãn hiệu của Apple Inc., được đăng ký tại Hoa Kỳ và các quốc gia khác'],
+    care: CARE_TUMI,
+  },
+  null,   // SP#103 (idx 102) — Thắt lưng da phối khóa vuông: trang DAFC không có đủ mô tả / bảo quản ⇒ PDP bỏ 2 tab
+  { // SP#104 (idx 103) — Ví hộ chiếu phối khóa kéo · 6.690.000 ₫
+    src: 'zip-around-passport-case-0197129dgm-2',
+    sku: '0197129DGM',
+    desc: 'Mang theo các vật dụng du lịch thiết yếu với mẫu ví hộ chiếu phối khóa kéo này. Nhờ có các ngăn chuyên dụng cho hộ chiếu và thẻ, bạn có thể dễ dàng đi qua khu vực an ninh hay hải quan một cách nhanh chóng.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','0197129DGM - ID: 1232887'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C15 x R11.5 x D2 (cm)'],
+      ['Khối lượng','0.17 (kg)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', '8 ngăn đựng thẻ', '2 ngăn hở', 'Ngăn đựng hộ chiếu'],
+    care: CARE_TUMI,
+  },
+  null,   // SP#105 (idx 104) — Bình nước giữ nhiệt 500ml: trang DAFC không có đủ mô tả / bảo quản ⇒ PDP bỏ 2 tab
+  { // SP#106 (idx 105) — Vali xách tay cỡ trung · 28.190.000 ₫
+    src: 'carry-on-luggage-037401titg-1',
+    sku: '037401TITG',
+    desc: 'TUMI đã tinh chỉnh những đường cong mang tính biểu tượng của chiếc vali 19 Degree Lite, khiến chúng nhẹ hơn bao giờ hết. Mỗi chi tiết đều được chế tác tỉ mỉ để mang đến sự hoàn hảo, từ lớp vỏ Tegris® bền bỉ đến không gian nội thất được thiết kế tối ưu cho mọi hành trình, giúp bạn đóng gói nhiều hơn và mang vác nhẹ hơn.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','037401TITG - ID: 1202602'],
+      ['Chất liệu','98% Polypropylene, 2% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Thái Lan'],
+      ['Kích thước','C55 x R35.5 x D23 (cm)'],
+      ['Khối lượng','2.84kg (kg)'],
+      ['Sức chứa','34 (L)'],
+    ],
+    features: ['Khóa kéo đóng mở ngăn chính', 'Tích hợp khóa TSA', '4 bánh xe xoay 360°', 'Tag hành lý', 'Patch da', 'Tay cầm có thể thu gọn', 'Thanh kéo 3 đoạn với nút bấm', 'Tấm bảo vệ các góc, hạn chế va đập', 'Khóa kéo mở rộng', 'TUMI Tracer®', 'Đai cố định hành lý', 'Ngăn đôi có khóa kéo', 'Ngăn chéo có khóa kéo'],
+    care: CARE_TUMI,
+  },
+  { // SP#107 (idx 106) — Vali xách tay cỡ lớn · 30.390.000 ₫
+    src: 'large-carry-on-037402titg',
+    sku: '037402TITG',
+    desc: 'TUMI đã tinh chỉnh những đường cong mang tính biểu tượng của chiếc vali 19 Degree Lite, khiến chúng nhẹ hơn bao giờ hết. Mỗi chi tiết đều được chế tác tỉ mỉ để mang đến sự hoàn hảo, từ lớp vỏ Tegris® bền bỉ đến không gian nội thất được thiết kế tối ưu cho mọi hành trình, giúp bạn đóng gói nhiều hơn và mang vác nhẹ hơn.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','037402TITG - ID: 1202605'],
+      ['Chất liệu','98% Polypropylene, 2% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Thái Lan'],
+      ['Kích thước','C55 x R40 x D23 (cm)'],
+      ['Khối lượng','3.02 (kg)'],
+      ['Sức chứa','42 (L)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Tag hành lý', 'Patch da', 'Tấm bảo vệ ở các góc, hạn chế va đập', 'Tay kéo 3 đoạn', 'Tay cầm phía trên có thể thu gọn', '4 bánh xe', 'TUMI Tracer®', 'Đai cố định hành lý', 'Ngăn đôi có khóa kéo', 'Ngăn chéo có khóa kéo'],
+    care: CARE_TUMI,
+  },
+  { // SP#108 (idx 107) — Vali ký gửi cỡ lớn · 35.690.000 ₫
+    src: 'large-checked-037404titg',
+    sku: '037404TITG',
+    desc: 'TUMI đã tinh chỉnh những đường cong mang tính biểu tượng của chiếc vali 19 Degree Lite, khiến chúng nhẹ hơn bao giờ hết. Mỗi chi tiết đều được chế tác tỉ mỉ để mang đến sự hoàn hảo, từ lớp vỏ Tegris® bền bỉ đến không gian nội thất được thiết kế tối ưu cho mọi hành trình, giúp bạn đóng gói nhiều hơn và mang vác nhẹ hơn.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','037404TITG - ID: 1202612'],
+      ['Chất liệu','98% Polypropylene, 2% Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Thái Lan'],
+      ['Kích thước','C76 x R52.5 x D28 (cm)'],
+      ['Khối lượng','4.87 (kg)'],
+      ['Sức chứa','100 (L)'],
+    ],
+    features: ['Ngăn chính sử dụng khóa kéo', 'Tag hành lý', 'Patch da', 'Tấm bảo vệ ở các góc, hạn chế va đập', 'Tay kéo 3 đoạn', 'Tay cầm phía trên có thể thu gọn', '4 bánh xe', 'TUMI Tracer®', 'Đai cố định hành lý', 'Ngăn đôi có khóa kéo', 'Ngăn chéo có khóa kéo'],
+    care: CARE_TUMI,
+  },
+  { // SP#109 (idx 108) — Túi bucket Olas cỡ trung · 20.290.000 ₫
+    src: 'olas-medium-bucket-bag-074203d',
+    sku: '074203D',
+    desc: 'Tối giản ở mức tinh tế nhất, Olas định nghĩa lại sự thanh lịch. Với thiết kế hiện đại, chất da cao cấp và chi tiết kim loại trung tâm mang đường cong mềm mại biểu tượng của TUMI, chiếc túi bucket rộng rãi này nâng tầm phong cách mỗi ngày.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','074203D - ID: 1231989'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Indonesia'],
+      ['Kích thước','C30.5 x R34.5 x D13.25 (cm)'],
+      ['Khối lượng','1.198 (kg)'],
+    ],
+    features: ['Ngăn chính đóng bằng nút nam châm', 'Quai xách da có thể xoay gập xuống (Độ thả quai: 23 cm)', 'Dây đeo vai bằng da tháo rời và điều chỉnh được (Độ dài: 129.5 cm)', 'Ngăn mở đóng bằng nút bấm', '2 ngăn hông', 'Khoen chữ D để gắn ví nhỏ', 'Ví nhỏ bằng da tháo rời được kèm móc carabiner (đựng các vật dụng như son bóng, thẻ hoặc tiền lẻ)'],
+    care: CARE_TUMI,
+  },
+  { // SP#110 (idx 109) — Ví nắp gập Olas cỡ nhỏ · 5.990.000 ₫
+    src: 'olas-small-flap-wallet-074300d',
+    sku: '074300D',
+    desc: 'Tối giản ở mức tinh tế nhất, Olas tái định nghĩa vẻ thanh lịch. Được thiết kế nhỏ gọn, chiếc ví thanh lịch này được chế tác từ da cao cấp và hoàn thiện với chi tiết kim loại trung tâm mang những đường nét đặc trưng của TUMI.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','074300D - ID: 1230352'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C9 x R10.75 x D2 (cm)'],
+      ['Khối lượng','0.091 (kg)'],
+    ],
+    features: ['Ngăn chính với khóa bấm', 'Ngăn khóa kéo', '4 ngăn đựng thẻ', 'Ngăn khóa kéo', 'Móc chìa khóa kèm khóa gài'],
+    care: CARE_TUMI,
+  },
+  { // SP#111 (idx 110) — Ví đeo chéo Olas cỡ nhỏ · 6.690.000 ₫
+    src: 'olas-small-crossbody-wallet-074302d',
+    sku: '074302D',
+    desc: 'Tối giản ở mức tinh tế nhất, Olas tái định nghĩa vẻ thanh lịch. Thiết kế thanh mảnh giúp các vật dụng thiết yếu luôn trong tầm tay, trong khi chất liệu da cao cấp và chi tiết kim loại trung tâm góp phần hoàn thiện phong cách của bạn.',
+    meta: [
+      ['Thương hiệu','TUMI'],
+      ['Mã sản phẩm','074302D - ID: 1230355'],
+      ['Chất liệu','Leather'],
+      ['Xuất xứ thương hiệu','Mỹ'],
+      ['Sản xuất tại','Việt Nam'],
+      ['Kích thước','C9 x R11.5 x D3.25 (cm)'],
+      ['Khối lượng','0.136 (kg)'],
+    ],
+    features: ['Ngăn chính với khóa bấm', 'Dây đeo chéo có thể tháo rời và điều chỉnh (độ thả tối đa 66 cm)', 'Khoen chữ D', 'Ngăn khóa kéo', '2 ngăn hở'],
+    care: CARE_TUMI,
+  },
 ];
 
 /* Card sản phẩm — Card-item của Figma (2541:175787)
@@ -9351,12 +9955,21 @@ const BRAND_PAGES = {
     desc:'Molton Brown là nhà hương thơm và chăm sóc cơ thể cao cấp đến từ nước Anh. Mỗi dòng sản phẩm được dựng quanh một câu chuyện mùi hương — từ gỗ, hoa cỏ đến gia vị — để việc tắm gội, dưỡng tay hay xịt nước hoa trở thành khoảnh khắc đáng nhớ trong ngày.',
     cats:[],
   },
-  /* 01/12/2026 — TUMI: hãng có TRANG BIÊN TẬP "Cá nhân hoá" (BRAND_HUBS.TUMI, kind:'editorial'; clone BỐ CỤC + ảnh của tumi.com/c/personalization theo lệnh user, hình thức = design system DAFC).
-     Chưa có SP TUMI nào trong demo ⇒ các nút "Xem …" ra lưới 0 kết quả của hãng (như Ferragamo); `desc` còn là đoạn "Về thương hiệu" ở PDP về sau. */
+  /* 02/12/2026 (lệnh user: "Mega menu > Brand listing tương tự Versace nhưng hình ảnh và sản phẩm là TUMI > vô cái shortcut vuông nhỏ kế bên banner mới vào cái trang vừa tạo"):
+     TUMI = TRANG HÃNG CHUẨN như Versace (banner · logo + mô tả · dải ô vuông · lưới 26 SP thật của DAFC, xem PRODUCTS idx 79-104). Trang biên tập "Cá nhân hoá" (TUMI_PERSONAL) KHÔNG còn là trang hãng:
+     nó là MÀN RIÊNG `tumiPersonal`, vào từ ô ĐẦU của dải danh mục (`to`). Các ô còn lại LỌC NGAY trong trang hãng (`f` = nhãn lọc: BỘ SƯU TẬP — TUMI_LINES / `p.line` — hoặc danh mục FILTER_CATS) — không sang PLP danh mục chung. 02/12/2026 lượt 2: 5 ô = ảnh + tên user giao (zip OneDrive_1_12-2-2026: Personalization · 19 Degree Lite · Alpha · Voyageur · Olas), thay 6 ô theo danh mục.
+     Banner = KV THẬT mùa đông của TUMI do user giao 02/12/2026 (ảnh 1920×1080: 3 người mẫu · balo · tote · vali bạc; cắt 1150×640 / 780×434 bằng _notes/tumi-data/make_kv_listing.py; trước đó là ghép 3 packshot DAFC = KV tạm); logo = wordmark TUMI của DAFC (TUMI_LOGO_BLACK_UPDATE.png, đã cắt nền trong).
+     Khai GIỐNG HỆT bản kia (index.html / desktop.html). */
   'TUMI': {
-    logo:'', hero:'brand-tumi-hero-mobile.jpg', heroDk:'brand-tumi-hero-desktop.jpg', pos:'50% 50%',
+    logo:'brand-logo-tumi.png', hero:'brand-tumi-hero-listing-mobile.jpg', heroDk:'brand-tumi-hero-listing-desktop.jpg', pos:'50% 50%',
     desc:'TUMI là thương hiệu vali, túi và phụ kiện du lịch cao cấp của Mỹ, nổi tiếng với chất liệu bền bỉ, thiết kế tinh gọn và công năng dành cho người thường xuyên di chuyển.',
-    cats:[],
+    cats: [
+      { img:'brand-tumi-col-personalization.jpg', label:'Personalization', to:'tumiPersonal' },
+      { img:'brand-tumi-col-19-degree-lite.jpg',  label:'19 Degree Lite',  f:'19 Degree Lite' },
+      { img:'brand-tumi-col-alpha.jpg',            label:'Alpha',           f:'Alpha' },
+      { img:'brand-tumi-col-voyageur.jpg',         label:'Voyageur',        f:'Voyageur' },
+      { img:'brand-tumi-col-olas.jpg',             label:'Olas',            f:'Olas' },
+    ],
   },
 };
 
@@ -9442,49 +10055,46 @@ const BRAND_HUBS = {
       { city:'Hà Nội',          name:'Tràng Tiền Plaza', addr:'24 Hai Bà Trưng, phường Cửa Nam',   tel:'0911 770 271' },
     ] },
   },
-  /* ── TUMI · CÁ NHÂN HOÁ (01/12/2026) — trang BIÊN TẬP kiểu "editorial": KHÔNG có dải SP / tab / hub 6 khối như Molton Brown, nên `kind:'editorial'` rẽ sang screenBrandEditorial() (xem hàm). ──
-     Nguồn: tumi.com/c/personalization (đọc bằng Browser pane ở 1440, 01/12/2026): 7 khối theo đúng thứ tự trang gốc — hero · giới thiệu + 4 ô · Chữ nổi · Kim loại · Phối màu (ảnh tràn viền) · Thêu · Khắc laser.
-     ẢNH: tải từ CDN ảnh của TUMI (Scene7) theo lệnh user "lấy toàn bộ hình ảnh về" → `assets/brand-tumi-*` (khổ ×2 của khung 1440 / ×2 mobile 375; xem README). CHỮ: viết lại tiếng Việt (ngắn gọn, không chép nguyên văn) + EN riêng (I18N);
-     các con số trong chữ (3 chữ cái · 21 màu · 4 phông · 8 màu chỉ · "chỉ có trên website") là THÔNG TIN CỦA TUMI Mỹ — khách DAFC cần xác nhận lại cho thị trường Việt Nam trước khi lên chính thức.
-     `to` của ô giới thiệu = id khối trong trang (cuộn tới); `go` của hàng liên kết / nút = đích brandHubGo ('cate:<nhãn cây danh mục>' · 'all'); `stores` = mở trang Địa chỉ cửa hàng đã lọc TUMI.
-     `ar` = tỉ lệ ảnh (không cắt), `m` = ảnh riêng cho mobile (index.html), `flip` = ảnh ở bên phải. */
-  'TUMI': {
-    kind: 'editorial',
-    hero: { d:'brand-tumi-hero-desktop.jpg', m:'brand-tumi-hero-mobile.jpg', eyebrow:'Cá nhân hoá TUMI', title:'Dấu ấn riêng của bạn' },
-    intro: { title:'Chào mừng đến quầy cá nhân hoá', text:'Mỗi hành trình là một câu chuyện riêng. Tại TUMI, bạn có thể đi xa hơn một bước: chọn cách khắc dấu để món đồ đồng hành cùng bạn mang đúng chất riêng. Khám phá các lựa chọn bên dưới.' },
-    options: [
-      { img:'brand-tumi-option-01.jpg', to:'embossed',   title:'Khắc chữ nổi miễn phí',      text:'Khắc nổi 3 chữ cái kiểu cổ điển, tuỳ chọn phông, màu, số và biểu tượng.' },
-      { img:'brand-tumi-option-02.jpg', to:'metal',      title:'Khắc chữ kim loại cao cấp',  text:'Nâng tầm món đồ TUMI với 3 chữ cái kim loại màu bạc, vàng hoặc xám súng.' },
-      { img:'brand-tumi-option-03.jpg', to:'embroidery', title:'Thêu chữ',                   text:'Thêu 3 chữ cái lên các mẫu chọn lọc, chỉ có trên website.' },
-      { img:'brand-tumi-option-04.jpg', to:'laser',      title:'Khắc laser',                 text:'Tia laser khắc 3 chữ cái lên các mẫu chọn lọc, chỉ có trên website.' },
-    ],
-    sections: [
-      { id:'embossed', layout:'split', img:'brand-tumi-embossed.jpg', ar:'1020/1508', eyebrow:'Khắc chữ', title:'Chữ nổi cổ điển',
-        text:'Tạo món quà độc nhất với dịch vụ khắc chữ nổi miễn phí theo kiểu cổ điển. Bạn có thể chọn chữ cái, số hoặc biểu tượng trên vali, túi xách và ba lô.',
-        links: [
-          { ico:'brand-tumi-icon-luggage.png',     label:'Xem vali',     go:'cate:Túi du lịch & vali' },
-          { ico:'brand-tumi-icon-backpacks.png',   label:'Xem ba lô',    go:'cate:Balo' },
-          { ico:'brand-tumi-icon-bags.png',        label:'Xem túi xách', go:'cate:Túi xách' },
-          { ico:'brand-tumi-icon-accessories.png', label:'Xem phụ kiện', go:'cate:Phụ kiện du lịch' },
-        ] },
-      { id:'metal', layout:'split', flip:true, img:'brand-tumi-premium-metal.jpg', ar:'1/1', eyebrow:'Khắc chữ', title:'Kim loại cao cấp',
-        text:'Cá nhân hoá món đồ TUMI yêu thích với chữ kim loại cao cấp: phần cứng màu bạc, vàng hoặc xám súng.',
-        links: [
-          { ico:'brand-tumi-icon-luggage.png',   label:'Xem vali',     go:'cate:Túi du lịch & vali' },
-          { ico:'brand-tumi-icon-backpacks.png', label:'Xem ba lô',    go:'cate:Balo' },
-          { ico:'brand-tumi-icon-bags.png',      label:'Xem túi xách', go:'cate:Túi xách' },
-        ] },
-      { id:'accents', layout:'banner', d:'brand-tumi-accents-desktop.jpg', m:'brand-tumi-accents-mobile.jpg', ar:'2880/1148', mar:'1/1', eyebrow:'Độc quyền tại cửa hàng', title:'Phối màu phụ kiện',
-        text:'Với 21 màu cho thẻ hành lý và miếng patch chữ nổi, bạn có vô vàn cách phối. Chọn gam màu mình thích, thêm chữ cái và lên đường.',
-        cta: { label:'Tìm cửa hàng gần bạn', stores:true } },
-      { id:'embroidery', layout:'feature', img:'brand-tumi-embroidery.jpg', eyebrow:'Cao cấp', title:'Thêu chữ',
-        text:'Chỉ có trên website: thêu chữ lên các mẫu chọn lọc, với 4 phông chữ và tới 8 màu chỉ để phối.',
-        cta: { label:'Xem sản phẩm thêu chữ', go:'all' } },
-      { id:'laser', layout:'feature', flip:true, img:'brand-tumi-laser-etching.jpg', eyebrow:'Cao cấp', title:'Khắc laser',
-        text:'Chùm tia laser nhỏ khắc lên kim loại cho độ chi tiết rất cao. Áp dụng cho các mẫu chọn lọc, chỉ có trên website.',
-        cta: { label:'Xem sản phẩm khắc laser', go:'all' } },
-    ],
-  },
+};
+
+/* ── TUMI · CÁ NHÂN HOÁ (01/12/2026; TÁCH khỏi BRAND_HUBS 02/12/2026) — trang BIÊN TẬP kiểu "editorial" = MÀN RIÊNG `tumiPersonal` (RENDER) → screenBrandEditorial(). Vào từ ô ĐẦU của dải danh mục
+   trang hãng TUMI (BRAND_PAGES.TUMI.cats, `to:'tumiPersonal'`) — lệnh user 02/12/2026: Mega menu → danh sách hãng (như Versace, hình + SP của TUMI) → ô shortcut → trang này; trước đó nó là chính trang hãng.
+   DỮ LIỆU GIỐNG HỆT bản kia (ý đồ, nguồn, lưu ý về các con số của TUMI Mỹ: xem chú thích ở khối CSS `.tm-*`). Đuôi đường dẫn: `/tumi-ca-nhan-hoa` (RESP.routes). ── */
+const TUMI_PERSONAL = {
+  hero: { d:'brand-tumi-hero-desktop.jpg', m:'brand-tumi-hero-mobile.jpg', eyebrow:'Cá nhân hoá TUMI', title:'Dấu ấn riêng của bạn' },
+  intro: { title:'Chào mừng đến quầy cá nhân hoá', text:'Mỗi hành trình là một câu chuyện riêng. Tại TUMI, bạn có thể đi xa hơn một bước: chọn cách khắc dấu để món đồ đồng hành cùng bạn mang đúng chất riêng. Khám phá các lựa chọn bên dưới.' },
+  options: [
+    { img:'brand-tumi-option-01.jpg', to:'embossed',   title:'Khắc chữ nổi miễn phí',      text:'Khắc nổi 3 chữ cái kiểu cổ điển, tuỳ chọn phông, màu, số và biểu tượng.' },
+    { img:'brand-tumi-option-02.jpg', to:'metal',      title:'Khắc chữ kim loại cao cấp',  text:'Nâng tầm món đồ TUMI với 3 chữ cái kim loại màu bạc, vàng hoặc xám súng.' },
+    { img:'brand-tumi-option-03.jpg', to:'embroidery', title:'Thêu chữ',                   text:'Thêu 3 chữ cái lên các mẫu chọn lọc, chỉ có trên website.' },
+    { img:'brand-tumi-option-04.jpg', to:'laser',      title:'Khắc laser',                 text:'Tia laser khắc 3 chữ cái lên các mẫu chọn lọc, chỉ có trên website.' },
+  ],
+  sections: [
+    { id:'embossed', layout:'split', img:'brand-tumi-embossed.jpg', ar:'1020/1508', eyebrow:'Khắc chữ', title:'Chữ nổi cổ điển',
+      text:'Tạo món quà độc nhất với dịch vụ khắc chữ nổi miễn phí theo kiểu cổ điển. Bạn có thể chọn chữ cái, số hoặc biểu tượng trên vali, túi xách và ba lô.',
+      links: [
+        { ico:'brand-tumi-icon-luggage.png',     label:'Xem vali',     go:'cate:Túi du lịch & vali' },
+        { ico:'brand-tumi-icon-backpacks.png',   label:'Xem ba lô',    go:'cate:Balo' },
+        { ico:'brand-tumi-icon-bags.png',        label:'Xem túi xách', go:'cate:Túi xách' },
+        { ico:'brand-tumi-icon-accessories.png', label:'Xem phụ kiện', go:'cate:Phụ kiện du lịch' },
+      ] },
+    { id:'metal', layout:'split', flip:true, img:'brand-tumi-premium-metal.jpg', ar:'1/1', eyebrow:'Khắc chữ', title:'Kim loại cao cấp',
+      text:'Cá nhân hoá món đồ TUMI yêu thích với chữ kim loại cao cấp: phần cứng màu bạc, vàng hoặc xám súng.',
+      links: [
+        { ico:'brand-tumi-icon-luggage.png',   label:'Xem vali',     go:'cate:Túi du lịch & vali' },
+        { ico:'brand-tumi-icon-backpacks.png', label:'Xem ba lô',    go:'cate:Balo' },
+        { ico:'brand-tumi-icon-bags.png',      label:'Xem túi xách', go:'cate:Túi xách' },
+      ] },
+    { id:'accents', layout:'banner', d:'brand-tumi-accents-desktop.jpg', m:'brand-tumi-accents-mobile.jpg', ar:'2880/1148', mar:'1/1', eyebrow:'Độc quyền tại cửa hàng', title:'Phối màu phụ kiện',
+      text:'Với 21 màu cho thẻ hành lý và miếng patch chữ nổi, bạn có vô vàn cách phối. Chọn gam màu mình thích, thêm chữ cái và lên đường.',
+      cta: { label:'Tìm cửa hàng gần bạn', stores:true } },
+    { id:'embroidery', layout:'feature', img:'brand-tumi-embroidery.jpg', eyebrow:'Cao cấp', title:'Thêu chữ',
+      text:'Chỉ có trên website: thêu chữ lên các mẫu chọn lọc, với 4 phông chữ và tới 8 màu chỉ để phối.',
+      cta: { label:'Xem sản phẩm thêu chữ', go:'all' } },
+    { id:'laser', layout:'feature', flip:true, img:'brand-tumi-laser-etching.jpg', eyebrow:'Cao cấp', title:'Khắc laser',
+      text:'Chùm tia laser nhỏ khắc lên kim loại cho độ chi tiết rất cao. Áp dụng cho các mẫu chọn lọc, chỉ có trên website.',
+      cta: { label:'Xem sản phẩm khắc laser', go:'all' } },
+  ],
 };
 
 /* MENU_BRANDS viết tên kiểu wordmark (ZIMMERMANN, FERRAGAMO) còn PRODUCTS.brand
@@ -9567,7 +10177,7 @@ function cartAddGate(d) {
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-cart-go]')) { authMsgClear(); go('cart'); } });
 /* Công tắc bánh răng "Giỏ hàng" (Mẫu · Đầy). Dòng thêm lấy từ PRODUCTS (bỏ hàng đặt trước, bỏ món đã có ở giỏ mẫu), tồn kho 12 (> trần 10) để thấy đúng luật trần số lượng. */
-let cartSim = 'base';   // 'base' | 'full' | 'pre2' (19/10/2026: thêm món đặt trước ngày về thứ hai)
+let cartSim = 'base';   // 'base' | 'full' | 'pre2' (19/10/2026: thêm món đặt trước ngày về thứ hai) | 'oos' (02/12/2026: 2 món hết hàng → khối "Sản phẩm không khả dụng")
 const CART_PRE2_ETA = '15/11/2026';
 function cartSimExtra(n) {
   const names = new Set(CART_BASE.map(c => c.name)), out = [];
@@ -9592,9 +10202,11 @@ function cartSimApply() {
   if (cartSim === 'full') { const ex = cartSimExtra(CART_MAX_LINES - CART.length); if (ex[0]) ex[0].qty = CART_MAX_QTY; CART.push(...ex); }
   /* 19/10/2026 (KHÁCH CHỐT: hàng đặt trước tách tiếp THEO NGÀY HÀNG VỀ → ra -03): demo chỉ có 1 sản phẩm đặt trước (đầm về 30/09), nên "2 ngày về" thêm MỘT món đặt trước thứ hai (lấy từ kho, không đụng PRODUCTS) về 15/11/2026 — bấm Đặt hàng ra 3 đơn con: -01 hàng có sẵn · -02 về 30/09 · -03 về 15/11. Hàng đặt trước không có sale (luật 03/09). Khai giống index.html. */
   if (cartSim === 'pre2') { const ex = cartSimExtra(1)[0]; if (ex) CART.push({ ...ex, qty: 1, stock: 5, off: '', was: '', preorder: CART_PRE2_ETA }); }
+  /* 02/12/2026 (lệnh user: "sản phẩm bị disable — hết hàng… gom thành khối riêng"; desktop làm theo mobile): "Hết hàng" = giỏ mẫu mà Túi da Lou mini (dòng 2) và Thắt lưng da (dòng 4) HẾT HÀNG (stock 0, bỏ tick — đúng trạng thái dòng hết hàng ở giỏ thật) → xem khối "Sản phẩm không khả dụng" dưới hộp Quà tặng (mặc định 1 món + "Xem thêm"); 3 món còn lại vẫn mua bình thường. Khai giống index.html. */
+  if (cartSim === 'oos') [1, 3].forEach(k => { if (CART[k]) { CART[k].stock = 0; CART[k].sel = false; } });
   syncCartBadge();
   if (current === 'cart') go('cart', { force: true, back: true });
-  else toast(cartSim === 'full' ? `Giỏ hàng: đầy (${CART.length} sản phẩm)` : cartSim === 'pre2' ? `Giỏ hàng: 2 ngày hàng về (${CART.length} sản phẩm)` : `Giỏ hàng: mẫu (${CART.length} sản phẩm)`);
+  else toast(cartSim === 'full' ? `Giỏ hàng: đầy (${CART.length} sản phẩm)` : cartSim === 'pre2' ? `Giỏ hàng: 2 ngày hàng về (${CART.length} sản phẩm)` : cartSim === 'oos' ? `Giỏ hàng: 2 sản phẩm hết hàng (${CART.length} sản phẩm)` : `Giỏ hàng: mẫu (${CART.length} sản phẩm)`);
 }
 
 /* ── LUẬT DEMO: HÀNG ĐẶT TRƯỚC KHÔNG BÁN GIẢM GIÁ (chốt user 03/09/2026) ──────
@@ -9701,6 +10313,39 @@ const PRODUCT_CATS = [
   ['Làm đẹp','Tắm & dưỡng thể','Sữa tắm'],    // 76 Sữa tắm Tea Ceremony 300ml
   ['Làm đẹp','Nước hoa','Nước hoa du lịch'],    // 77 Nước hoa Tea Ceremony EDP 7,5ml
   ['Làm đẹp','Quà tặng','Set quà tặng'],    // 78 Bộ quà tặng Tea Ceremony
+  // ── TUMI (02/12/2026) — nhãn lấy nguyên văn từ cây Túi xách / Phụ kiện của FILTER_CATS ──
+  ['Túi xách','Túi du lịch & vali','Vali xách tay'],    // 79 Vali xách tay mở rộng cỡ trung
+  ['Túi xách','Balo','Balo'],    // 80 Balo laptop Detrick
+  ['Túi xách','Túi tote','Túi tote'],    // 81 Túi tote Adatto
+  ['Túi xách','Túi đeo chéo','Túi đeo chéo'],    // 82 Túi đeo chéo Teghan
+  ['Túi xách','Túi du lịch & vali','Vali ký gửi'],    // 83 Vali ký gửi cỡ trung
+  ['Túi xách','Balo','Balo'],    // 84 Balo du lịch Celina
+  ['Túi xách','Túi đeo chéo','Túi đeo ngực'],    // 85 Túi đeo ngực phối balo Knight
+  ['Túi xách','Túi tote','Túi tote'],    // 86 Túi tote Valetta cỡ trung
+  ['Túi xách','Balo','Balo'],    // 87 Balo công sở Warren
+  ['Túi xách','Túi du lịch & vali','Túi duffel'],    // 88 Túi duffel Reconnaissance
+  ['Túi xách','Túi đeo chéo','Túi đeo chéo'],    // 89 Túi đeo chéo Mayport
+  ['Túi xách','Túi đựng tài liệu','Túi đựng tài liệu'],    // 90 Túi công sở Avondale
+  ['Túi xách','Túi du lịch & vali','Vali xách tay'],    // 91 Vali xách tay Léger cỡ nhỏ
+  ['Túi xách','Balo','Balo'],    // 92 Balo cỡ lớn 25L
+  ['Túi xách','Túi đeo vai','Túi đeo vai'],    // 93 Túi đeo vai Olas cỡ nhỏ
+  ['Túi xách','Túi đeo chéo','Túi bucket'],    // 94 Túi bucket Olas cỡ nhỏ
+  ['Túi xách','Balo','Balo'],    // 95 Balo laptop Halsey
+  ['Túi xách','Túi đeo chéo','Túi đeo ngực'],    // 96 Túi đeo ngực phối logo
+  ['Túi xách','Túi tote','Túi tote'],    // 97 Túi tote Q
+  ['Túi xách','Túi đựng tài liệu','Túi đựng tài liệu'],    // 98 Túi công sở Academy
+  ['Túi xách','Ví & ví đựng thẻ','Ví đựng thẻ'],    // 99 Ví đựng thẻ khóa kéo chữ L
+  ['Túi xách','Ví & ví đựng thẻ','Ví'],    // 100 Ví gập Global phối ngăn đựng thẻ rời
+  ['Túi xách','Ví cầm tay','Ví cầm tay'],    // 101 Ví cầm tay phối khóa kéo
+  ['Phụ kiện','Thắt lưng','Thắt lưng'],    // 102 Thắt lưng da phối khóa vuông
+  ['Phụ kiện','Phụ kiện du lịch','Ví đựng hộ chiếu'],    // 103 Ví hộ chiếu phối khóa kéo
+  ['Phụ kiện','Phụ kiện du lịch','Bình nước'],    // 104 Bình nước giữ nhiệt 500ml
+  ['Túi xách','Túi du lịch & vali','Vali xách tay'],    // 105 Vali xách tay cỡ trung
+  ['Túi xách','Túi du lịch & vali','Vali xách tay'],    // 106 Vali xách tay cỡ lớn
+  ['Túi xách','Túi du lịch & vali','Vali ký gửi'],    // 107 Vali ký gửi cỡ lớn
+  ['Túi xách','Túi đeo chéo','Túi bucket'],    // 108 Túi bucket Olas cỡ trung
+  ['Túi xách','Ví & ví đựng thẻ','Ví'],    // 109 Ví nắp gập Olas cỡ nhỏ
+  ['Túi xách','Ví & ví đựng thẻ','Ví'],    // 110 Ví đeo chéo Olas cỡ nhỏ
 ];
 PRODUCTS.forEach((p, i) => { if (PRODUCT_CATS[i]) p.cat = PRODUCT_CATS[i]; });
 /* ── GIỚI TÍNH CỦA SẢN PHẨM (27/09/2026, user chốt phương án A) ─────────────────
@@ -9710,7 +10355,11 @@ PRODUCTS.forEach((p, i) => { if (PRODUCT_CATS[i]) p.cat = PRODUCT_CATS[i]; });
    Nam = 9 món suy theo tên/loại (loafer, sneaker, thắt lưng, áo thun Versace, áo khoác
    da / ví / nón D&G). Hàng làm đẹp tự vào "Làm đẹp"; còn lại là Nữ.
    ⚠ Bản SUY — khách duyệt lại khi có dữ liệu giới tính chính thức. */
-const PRODUCT_MEN = new Set([4, 5, 9, 22, 27, 28, 29, 34, 35]);
+/* TUMI (02/12/2026): 7 món NAM suy từ nhóm hàng (vali · duffel · balo / túi công sở) — còn lại Nữ; bản SUY, khách duyệt lại. */
+const PRODUCT_MEN = new Set([4, 5, 9, 22, 27, 28, 29, 34, 35, 79, 83, 87, 88, 90, 91, 98, 105, 106, 107]);
+/* BỘ SƯU TẬP TUMI (02/12/2026): nhãn lọc của 4 ô bộ sưu tập ở dải shortcut trang hãng TUMI (BRAND_PAGES.TUMI.cats, ô `f`). `p.line` khai ở PRODUCTS; nhãn đi qua plpFilters như mọi nhãn lọc nên có chip + nút gỡ.
+   `line` SUY từ tiền tố MÃ KIỂU trên trang DAFC (0374xx 19 Degree Lite · 0220xx / 0232xx / 0119xx Alpha · 0196xx Voyageur · 0742xx Olas) — bản SUY, khách duyệt lại. */
+const TUMI_LINES = ['19 Degree Lite', 'Alpha', 'Voyageur', 'Olas'];
 PRODUCTS.forEach((p, i) => { p.gender = p.dept === 'beauty' ? 'Làm đẹp' : PRODUCT_MEN.has(i) ? 'Nam' : 'Nữ'; });
 const FILTER_GENDERS = ['Nam', 'Nữ', 'Làm đẹp'];
 
@@ -11133,7 +11782,7 @@ function screenPLPSkeleton() {
   /* 16/10/2026: trang HÃNG / HUB có khung xương riêng (xem khối KHUNG XƯƠNG TRANG HÃNG · HUB bên dưới) */
   if (plpMode.type === 'brand') {
     const HB = BRAND_HUBS[brandPage(plpBrandName()).name];   // 01/12/2026: hub dạng biên tập (TUMI) có khung xương riêng
-    return (HB && !plpMode.all) ? (HB.kind === 'editorial' ? plpEditorialSkeleton() : plpHubSkeleton()) : plpBrandSkeleton();
+    return (HB && !plpMode.all) ? plpHubSkeleton() : plpBrandSkeleton();
   }
   return `
   <div class="w-full" data-scroller data-plp-skeleton aria-busy="true">
@@ -11329,7 +11978,7 @@ function brandCatStrip(cats) {
             <div class="flex items-center gap-4 pr-2">
               <div class="drag-x flex-1 min-w-0 flex gap-2 overflow-x-auto no-scrollbar">
                 ${cats.map(c => `
-                  <button class="shrink-0 w-[150px] flex flex-col press group text-left" data-cate="${c.go || c.label}">
+                  <button class="shrink-0 w-[150px] flex flex-col press group text-left" ${c.to ? `data-brand-to="${c.to}"` : c.f ? `data-brand-f="${c.f}"` : `data-cate="${c.go || c.label}"`}>
                     <div class="w-full aspect-square overflow-hidden bg-secondary">
                       <img src="${A}${c.img}" alt="${c.label}" class="w-full h-full object-cover lazy transition-transform duration-500 group-hover:scale-[1.04]">
                     </div>
@@ -11357,7 +12006,7 @@ function brandHubGo(brand, go) {
   if (kind === 'scent') mode.scent = arg;
   /* Gắn ảnh chụp plpMode của HUB vào entry lịch sử đang đứng (state cũ + `plp`) TRƯỚC khi sang lưới — popstate đọc nó để Back từ
      lưới về đúng hub. replaceState chứ không pushState: không đẻ thêm entry. */
-  try { window.history.replaceState({ screen: 'plp', plp: { ...plpMode } }, ''); } catch (e) { /* file:// hoặc iframe chặn */ }
+  if (current === 'plp') try { window.history.replaceState({ screen: 'plp', plp: { ...plpMode } }, ''); } catch (e) { /* file:// hoặc iframe chặn */ }   // 02/12/2026: từ trang biên tập TUMI (màn `tumiPersonal`) thì KHÔNG ghi đè state của entry đó
   goPlp(mode);
 }
 
@@ -11567,7 +12216,7 @@ function screenBrandHub(B, H) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
-   TRANG BIÊN TẬP CỦA HÃNG — TUMI · CÁ NHÂN HOÁ (01/12/2026, lệnh user: clone bố cục + ảnh tumi.com/c/personalization, dùng design system DAFC, làm cả web lẫn mobile). Dữ liệu: BRAND_HUBS.TUMI (`kind:'editorial'`);
+   TRANG BIÊN TẬP CỦA HÃNG — TUMI · CÁ NHÂN HOÁ (01/12/2026, lệnh user: clone bố cục + ảnh tumi.com/c/personalization, dùng design system DAFC, làm cả web lẫn mobile). Dữ liệu: TUMI_PERSONAL (màn riêng `tumiPersonal`);
    CSS: khối `.tm-*` (ý đồ + số đo gốc ở chú thích đó). Dùng lại navBar · dkCrumbs · footer · `data-bh-go` (đích → brandHubGo qua wireBrandHub) · observeReveal; thêm 2 hook nối ở wireBrandHub:
    `data-tm-jump` (cuộn tới khối trong trang) · `data-tm-stores` (mở Địa chỉ cửa hàng đã lọc hãng). Bản mobile = index.html cùng tên hàm.
 ═════════════════════════════════════════════════════════════════════════════ */
@@ -11623,7 +12272,7 @@ function screenBrandEditorial(B, H) {
     ${navBar()}
 
     <div class="max-w-[1440px] mx-auto w-full">
-      ${dkCrumbs(['Trang chủ', 'Thương hiệu', B.name])}
+      ${bhCrumbs(B.name, 'Cá nhân hoá').replace('data-bh-hub', 'data-tm-brand')}
     </div>
 
     <!-- 1. HERO — ảnh tràn viền cao 400 (ảnh đã nướng sẵn lớp tối), eyebrow + tiêu đề trắng canh giữa -->
@@ -11673,7 +12322,7 @@ function screenBrandEditorial(B, H) {
 
 /* Khung xương trang biên tập (TUMI): cùng nhịp dọc với trang thật — hero 400 · giới thiệu 96 + tiêu đề + đoạn + 4 ô · khối ảnh | chữ. Class THUẦN CSS của trang thật (.tm-*), không mang hook wire(). */
 function plpEditorialSkeleton() {
-  const S = id => BRAND_HUBS.TUMI.sections.find(s => s.id === id);
+  const S = id => TUMI_PERSONAL.sections.find(s => s.id === id);
   const bars = n => ['100%', '92%', '88%', '64%'].slice(0, n - 1).concat('52%').map(w => skelLn(18, skelBar(w))).join('');   // n dòng chữ 18, dòng cuối ngắn
   /* ô giới thiệu: ảnh vuông + khe 16 + tiêu đề 20 + khe 4 + đoạn 3 dòng 54 = 311 như ô cao nhất của hàng thật */
   const opt = () => `<div class="tm-opt"><div class="skel w-full" style="aspect-ratio:1/1"></div><div class="tm-opt-copy">${skelLn(20, skelBar('70%'))}<div>${bars(3)}</div></div></div>`;
@@ -11685,7 +12334,7 @@ function plpEditorialSkeleton() {
     <p class="skel-sr" role="status">Đang tải</p>
     ${navBar()}
     <div class="max-w-[1440px] mx-auto w-full">
-      ${plpSkelDkCrumb([56, 72, 64])}
+      ${plpSkelDkCrumb([56, 72, 40, 80])}
     </div>
     <div class="skel w-full" style="height:400px" aria-hidden="true"></div>
     <div class="max-w-[1440px] mx-auto w-full" aria-hidden="true">
@@ -11716,6 +12365,7 @@ function wireBrandHub(root) {
     if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
   hub.querySelectorAll('[data-tm-stores]').forEach(el => el.addEventListener('click', () => { stBrand = brand; stCity = ''; stShown = STORE_STEP; go('stores'); }));
+  hub.querySelectorAll('[data-tm-brand]').forEach(el => el.addEventListener('click', () => goPlp({ type: 'brand', brand, filters: [] })));   // 02/12/2026: đường dẫn "TUMI" của trang Cá nhân hoá → về trang hãng (không đọc plpMode: vào thẳng /tumi-ca-nhan-hoa thì plpMode còn mặc định)
   const tabs = hub.querySelectorAll('[data-bh-tab]'), box = hub.querySelector('#bhRailBox');
   tabs.forEach(t => t.addEventListener('click', () => {
     if (t.hasAttribute('aria-current')) return;
@@ -11734,7 +12384,7 @@ function screenPLP() {
   /* 04/10/2026 — hãng có HUB (BRAND_HUBS) mở hub; bấm ô / "Xem tất cả" trong hub mới vào lưới (plpMode.all). Ở lưới của hãng có hub:
      bỏ ảnh hero + dải danh mục (hub đã có), breadcrumb thêm đoạn thứ 4 và đoạn hãng quay về hub. */
   const H = BRAND_HUBS[B.name];
-  if (H && !plpMode.all) return H.kind === 'editorial' ? screenBrandEditorial(B, H) : screenBrandHub(B, H);   // 01/12/2026: TUMI = trang biên tập
+  if (H && !plpMode.all) return screenBrandHub(B, H);   // 02/12/2026: TUMI KHÔNG còn là hub — trang biên tập là màn riêng `tumiPersonal`
   const hubCrumb = H ? (plpMode.scent || (plpMode.filters || [])[0] || 'Tất cả sản phẩm') : '';
   /* Badge thẻ đầu: đọc từ DATA (`p.preorder`) chứ không phải "thẻ số 0 thì New"
      — SP#1 là hàng pre-order, để "New" ở PLP thì bấm vào PDP lại thấy
@@ -17114,6 +17764,9 @@ const cartItems = () => CART.filter(c => !c.removed);
    góp một đồng nào vào tạm tính, vào điều kiện mã, hay vào đơn đặt ra
    (11/09/2026). */
 const cartSelected = () => CART.filter(c => !c.removed && c.sel !== false && c.stock !== 0);
+/* 02/12/2026 (lệnh user, đã làm ở mobile, nay desktop): SẢN PHẨM KHÔNG KHẢ DỤNG = món bị vô hiệu — hiện chỉ có "hết hàng" (stock === 0). Món này KHÔNG nằm lẫn trong danh sách mua nữa mà dồn xuống
+   khối riêng "Sản phẩm không khả dụng" (nút "Xóa tất cả" bên phải) dưới hộp Quà tặng — xem screenCART(). Thêm lý do vô hiệu khác (ngừng bán…) thì sửa ĐÚNG MỘT chỗ này. Khai giống index.html. */
+const cartUnavail = c => !!c && c.stock === 0;
 /* Điểm thưởng của đơn: demo dùng đúng tỉ lệ 1 điểm / 100.000 ₫ (giỏ mặc định
    186.057.000 ₫ khi tick đủ 5 món -> 1.860 điểm; con số tự tính nên thêm/bớt
    món là các màn tự khớp theo). */
@@ -17552,7 +18205,7 @@ function giftRowPlainHTML(pk, attrs = '') {
 /* Nhóm quà theo sản phẩm — chỉ dựng khi item đang tick. `data-gift-of` trỏ về
    chỉ số dòng sản phẩm để refreshCartGifts() biết chèn/gỡ ở đâu. */
 function productGiftHTML(c, i) {
-  if (!c.gift || !GIFT_PROGRAMS[c.gift] || c.sel === false) return '';
+  if (!c.gift || !GIFT_PROGRAMS[c.gift] || c.sel === false || cartUnavail(c)) return '';   // 02/12/2026: món không khả dụng (hết hàng) không mua được nên không kèm quà
   return giftRowPlainHTML(c.gift, `data-gift-of="${i}"`);
 }
 
@@ -18218,6 +18871,29 @@ function wireBlog(root) {
   }));
 }
 
+/* 02/12/2026 (user: "bản desktop chưa làm giống mobile hả" — sau lệnh giỏ MOBILE cùng ngày): món KHÔNG KHẢ DỤNG (hết hàng…) KHÔNG nằm lẫn trong danh sách mua nữa mà gom thành MỘT khối riêng "Sản phẩm không khả dụng",
+   đặt NGAY DƯỚI hộp Quà tặng theo đơn hàng ở cột trái (anh em của #orderGift, NGOÀI #cartList): nút "Xóa tất cả" ở bên phải tiêu đề; MẶC ĐỊNH chỉ hiện 1 món, từ món thứ 2 ẩn sau nút "Xem thêm" (mở hết · bấm lại "Thu gọn").
+   · cartListHTML = danh sách MUA ĐƯỢC (+ quà kèm từng món); cartUnavailHTML = khối không khả dụng. Cả hai giữ NGUYÊN chỉ số i (data-row = chỉ số trong CART): đổi chỗ RENDER chứ không đổi thứ tự MẢNG, nên xoá / hoàn tác / tick vẫn trỏ đúng món.
+   · "1 món mặc định" làm bằng CSS (#cartUnavail:not(.is-open) … :nth-child(n+2) ẩn) — dòng vẫn nằm trong DOM nên đếm dòng, xoá lẻ, hoàn tác chạy y như thường; trạng thái mở = class .is-open trên #cartUnavail.
+   · Món không khả dụng KHÔNG kèm quà (productGiftHTML tự trả rỗng) và KHÔNG góp vào tạm tính (cartSelected đã loại stock === 0 từ 11/09). Cùng mã với index.html — chỉ khác đệm hàng tiêu đề (desktop py-4 như hàng "Chọn tất cả"; mobile pt-4 pb-2).
+   · 02/12/2026 (lệnh user: "sản phẩm không khả dụng không cần để giá, không cần chọn số lượng — cả mobile và desktop"): dòng không khả dụng KHÔNG in khối đáy [bộ đếm số lượng + giá] — chỉ còn ảnh · hãng + thùng rác · tên · phân loại · dòng đỏ "Sản phẩm đã hết hàng". Điều kiện nằm ở `row` trong screenCART (`cartUnavail(c) ? '' : …`). */
+function cartListHTML(row) {
+  return CART.map((c, i) => (c.removed || cartUnavail(c)) ? '' : row(c, i) + productGiftHTML(c, i)).join('');
+}
+function cartUnavailHTML(row) {
+  const bad = CART.map((c, i) => (!c.removed && cartUnavail(c)) ? row(c, i) : '').filter(Boolean);
+  if (!bad.length) return '';
+  return `
+    <div id="cartUnavail" role="group" aria-labelledby="unavailTitle">
+      <div class="um-head flex items-center justify-between gap-3 px-4 py-4">
+        <h3 id="unavailTitle" class="t-multiline font-medium text-foreground">Sản phẩm không khả dụng</h3>
+        <button id="delUnavail" class="t-multiline font-medium text-muted-foreground underline press" data-i18n-skip data-en="Delete all">Xóa tất cả</button>
+      </div>
+      <div id="unavailList">${bad.join('')}</div>${bad.length > 1 ? `
+      <button id="unavailMore" type="button" class="um-btn t-multiline w-full flex items-center justify-center font-medium text-foreground underline press" aria-expanded="false" aria-controls="unavailList"><span class="um-closed">Xem thêm</span><span class="um-open">Thu gọn</span></button>` : ''}
+    </div>`;
+}
+
 function screenCART() {
   // Tổng tiền: ưu đãi hội viên (chỉ khi đã đăng nhập) + mã giảm giá + N phiếu mua hàng
   // Tổng tiền: xem cartDiscountTotal()/cartTotalNow() — ưu đãi chặn trần theo tạm tính
@@ -18263,7 +18939,7 @@ function screenCART() {
           ${c.preorder ? `<p class="t-single text-foreground-alt pt-1">Nhận hàng dự kiến <span class="font-medium">${c.preorder}</span></p>` : ''}
           ${cartRowNote(c)}
         </div>
-        <!-- giá + stepper ghim đáy ô — ĐẢO CHỖ 13/09/2026 theo brief (PDF trang 25,
+        ${cartUnavail(c) ? '' : `<!-- giá + stepper ghim đáy ô — ĐẢO CHỖ 13/09/2026 theo brief (PDF trang 25,
              "Swap vị trí giá và số lượng"): số lượng giờ đứng TRƯỚC (trái), giá đứng
              SAU (phải). Xem chú thích đầy đủ ở bản mobile (index.html, cùng hàm). -->
         <div class="flex items-end justify-between gap-0.5">
@@ -18300,7 +18976,7 @@ function screenCART() {
                  lệ có tên html.skin-mt .cart-row .price cấp (font-medium là class chết). -->
             <p class="t-lead price font-medium ${c.off ? 'text-destructive' : 'text-foreground'}">${c.now}</p>
           </div>
-        </div>
+        </div>`}
       </div>
     </div>`;
 
@@ -18339,12 +19015,13 @@ function screenCART() {
           <div class="dk-cart-list-box rise">
             <!-- Đệm dọc 16 (Figma: select-all-row pad 16/16/16/16, cao 51) -->
             <!-- 28/09/2026: giỏ rỗng thì ẩn hàng này (brief tr.19, user chốt 2A) -->
-            <div class="dk-cart-selectall flex items-center justify-between gap-3 px-4 py-4${cartItems().length ? '' : ' hidden'}">
+            <!-- 02/12/2026: hàng này chỉ lo danh sách MUA ĐƯỢC — hết món mua được (còn mỗi món không khả dụng ở khối dưới hộp quà) thì cũng ẩn -->
+            <div class="dk-cart-selectall flex items-center justify-between gap-3 px-4 py-4${cartItems().some(c => !cartUnavail(c)) ? '' : ' hidden'}">
               <button id="selectAll" class="flex items-center gap-2 press">
                 <!-- Ô tick tổng SUY TỪ STATE (không in cứng "on"): tick chọn là state sống
                      qua các lần vào/ra màn -->
                 <span class="chk ${(() => { const a = cartItems().filter(c => c.stock !== 0); return a.length && a.every(c => c.sel !== false); })() ? 'on' : ''} w-4 h-4 border border-border-3 rounded-xs shadow-sm flex items-center justify-center">${I.tick}</span>
-                <span id="selAllLabel" class="t-multiline font-medium text-foreground">${ckAuth ? `Chọn tất cả ( ${cartItems().length} sản phẩm )` : 'Chọn tất cả'}</span>
+                <span id="selAllLabel" class="t-multiline font-medium text-foreground">${ckAuth ? `Chọn tất cả ( ${cartItems().filter(c => !cartUnavail(c)).length} sản phẩm )` : 'Chọn tất cả'}</span>
               </button>
               <!-- 25/09/2026 (lệnh user: "đừng bỏ luôn nút") — NÚT XOÁ NAY LUÔN HIỆN.
                    Trước đó nó bọc trong một điều kiện theo ckAuth, tức KHÁCH ĐÃ ĐĂNG NHẬP KHÔNG CÓ nút
@@ -18361,11 +19038,13 @@ function screenCART() {
               <button id="delSelected" class="t-multiline font-medium text-muted-foreground underline press">Xoá</button>
             </div>
             <!-- Bỏ qua món đã xoá NHƯNG GIỮ NGUYÊN chỉ số i (data-row trỏ vào CART) -->
-            <div id="cartList">${cartItems().length ? CART.map((c, i) => c.removed ? '' : row(c, i) + productGiftHTML(c, i)).join('') : cartEmptyHTML()}</div>
+            <div id="cartList">${cartItems().length ? cartListHTML(row) : cartEmptyHTML()}</div>
           </div>
           <!-- Quà theo mốc giá trị đơn — hiện cho cả khách vãng lai (điều kiện là
                giá trị đơn, không phải trạng thái đăng nhập) -->
           ${orderGiftBox()}
+          <!-- 02/12/2026 (lệnh user, như mobile): "Sản phẩm không khả dụng" nằm NGAY DƯỚI hộp Quà tặng, mặc định 1 món + nút "Xem thêm" (xem cartUnavailHTML). Không có món nào thì ra rỗng. -->
+          ${cartUnavailHTML(row)}
         </div>
 
         <!-- ── CỘT PHẢI: tóm tắt đơn hàng — Figma 31/08, RỘNG THÊM 13/09/2026 ──
@@ -18902,7 +19581,19 @@ function pdpSkelThenReal(el, name) {
 }
 
 /* MÀN NÀO CÓ KHUNG XƯƠNG khi "Mạng yếu" (15/10/2026): PLP danh sách · GIỎ · PDP (6 màn) · THANH TOÁN · TÀI KHOẢN (cả 4 tab + Lịch sử điểm — trừ lúc đang mở form). Trả { html, then } hoặc null; go() chỉ hỏi hàm này nên thêm màn mới = thêm MỘT dòng ở đây. */
+/* Vào trang biên tập TUMI (màn `tumiPersonal`) khi "Mạng yếu" bật → khung xương trước (02/12/2026; trước đó là một nhánh của PLP). Chỉ đi TỚI — Back không qua khung xương. */
+let tumiSkelTok = 0;
+function tumiSkelThenReal(el) {
+  const tok = ++tumiSkelTok;
+  setTimeout(() => {
+    if (tok !== tumiSkelTok || current !== 'tumiPersonal' || !el.isConnected || !el.querySelector('[data-plp-skeleton]')) return;
+    scrollCleanups.forEach(fn => fn()); scrollCleanups = [];
+    el.innerHTML = RENDER.tumiPersonal();
+    wire(el); localizeNew(el);
+  }, NET_WEAK_FIRST);
+}
 function skelPageFor(name, opts) {
+  if (name === 'tumiPersonal') return netWeak() ? { html: plpEditorialSkeleton, then: tumiSkelThenReal } : null;
   if (name === 'plp') return plpSkelFirst() ? { html: screenPLPSkeleton, then: plpSkelThenReal } : null;
   if (name === 'cart') return cartSkelFirst() ? { html: screenCartSkeleton, then: cartSkelThenReal } : null;
   if (PDP_SCREENS.includes(name)) return pdpSkelFirst() ? { html: screenPDPSkeleton, then: el => pdpSkelThenReal(el, name) } : null;
@@ -19847,11 +20538,14 @@ function screenCHECKOUT() {
      cũ là class chết dưới skin-mt, gỡ cho các bộ da khác cũng ra Regular như khung). Số điểm vẫn nhấn
      500 bằng .ck-pts. Khung bọc (nơi dùng `notice`) đổi từ flex-col sang hàng ngang. Bản MOBILE giữ 3
      dòng dọc: khổ 375 không xếp được một hàng. */
+  /* 02/12/2026 (user: "ở checkout page, khi check out as guest, bấm đăng nhập thì hiện lại cái overlay cho đăng ký đăng nhập chứ không phải chuyển trang") —
+     nút "Đăng nhập" của KHÁCH ở đây (và dòng "Email này đã có tài khoản" ở bước giao hàng) không còn `data-nav="login"` (sang trang đăng nhập) mà mang
+     `data-login-pop` ⇒ mở lại CHÍNH `#loginPop` của giỏ (Đã có tài khoản / Chưa có tài khoản · Tạo tài khoản · Mua hàng không đăng nhập). Bắt ở `document`, xem cuối khối `#loginPop`. */
   const notice = ckAuth
     ? ''
     : `<p class="t-multiline text-foreground shrink-0">Bạn đang thanh toán không đăng nhập.</p>
        <p class="t-multiline text-foreground flex-1 min-w-0">Đăng nhập và hoàn tất đơn hàng để nhận ngay <b class="ck-pts">${rewardPointsEarned().toLocaleString('vi-VN')}</b> điểm thưởng</p>
-       <button data-nav="login" class="t-multiline shrink-0 text-foreground underline press">Đăng nhập</button>`;
+       <button data-login-pop class="t-multiline shrink-0 text-foreground underline press">Đăng nhập</button>`;
 
   /* Cặp nút Giao hàng / Nhận tại cửa hàng — nằm ĐẦU thân section "Vận chuyển"
      (yêu cầu user 14/08/2026), cùng khuôn segmented với Cá nhân/Công ty của VAT.
@@ -21163,6 +21857,7 @@ function matchProducts(list, labels, price) {
      chọn "Quần áo" ra cả nhánh, chọn "Đầm ngắn" ra đúng lá. Tick nhiều ô là HỢP
      (OR) như mọi facet khác. */
   const cats = labels.filter(l => FILTER_CAT_LABELS.has(l));
+  const lines = labels.filter(l => TUMI_LINES.includes(l));   // 02/12/2026: bộ sưu tập TUMI (p.line)
   /* KÍCH THƯỚC THỜI TRANG & GIÀY (12/09/2026) — nhãn trong plpFilters mang tiền
      tố ("Size XXS", "Size IT/EU 40"), còn PRODUCTS ghi số trần ("40"), nên phải
      bóc tiền tố trước khi so. KHÔNG quy đổi US/UK sang IT: bảng quy đổi trong
@@ -21170,6 +21865,7 @@ function matchProducts(list, labels, price) {
   const fsizes = labels.filter(l => FILTER_SIZE_LABELS.has(l))
                        .map(l => l.replace(/^Size (?:IT\/EU |US |UK )?/, ''));
   return list.filter(({ p }) => {
+    if (lines.length && !lines.includes(p.line)) return false;
     if (cats.length) {
       const path = p.cat || [];
       if (!cats.some(c => path.includes(c))) return false;
@@ -21808,6 +22504,7 @@ function facetLabelsFor(beauty, gender, heel) {
   } else {
     FILTER_COLORS.forEach(([n]) => out.add(n));
     FILTER_SIZE_LABELS.forEach(v => out.add(v));
+    TUMI_LINES.forEach(v => out.add(v));   // 02/12/2026: nhãn bộ sưu tập TUMI hợp lệ ở PLP thời trang (không thì pruneFilters rụng ngay)
     if (heel) FILTER_HEELS.forEach(([n]) => out.add(n));
   }
   return out;
@@ -23879,6 +24576,7 @@ const RENDER = {
   home: screenHOME,
   plp: screenPLP, search: screenSearch, pdp: screenPDP, pdp2: screenPDP2, pdp3: screenPDP3, pdp4: screenPDP4, pdp5: screenPDP5, pdp6: screenPDP6, account: screenACCOUNT, order: screenORDER, cart: screenCART, login: screenLOGIN,
   pdpGone: screenPDPGone,
+  tumiPersonal: () => screenBrandEditorial(brandPage('TUMI'), TUMI_PERSONAL),   // 02/12/2026: trang biên tập TUMI "Cá nhân hoá" (vào từ ô shortcut của trang hãng; đuôi /tumi-ca-nhan-hoa)
   /* 21/10/2026: trang 404 / 503 — xem khối cùng tên cạnh screenPDPGone. */
   notfound: screenNOTFOUND, maintenance: screenMAINTENANCE,
   vipday: screenVIPDAY,   // 11/11/2026: trang vào private sale VIP Day EOSS — xem khối trước screenTRACK
@@ -24532,6 +25230,7 @@ const I18N = {
      'Tiếp tục mua sắm' VẪN GIỮ: khối "Giỏ hàng trống" ở màn giỏ còn dùng. */
   'Tiếp tục mua sắm':'Continue shopping',
   'Giỏ hàng trống':'Your cart is empty',
+  'Không có sản phẩm trong giỏ hàng':'No items in your cart', 'Khám phá sản phẩm mới':'Shop what’s new',   /* 02/12/2026 — mini cart rỗng theo brief; EN khác 'Your cart is empty' để bảng dịch ngược không đụng nhau */
   
   
   
@@ -24649,12 +25348,12 @@ const I18N = {
   /* 16/10/2026 — lô 5b: phí vận chuyển theo vùng (CHK-27). */
   'Miễn phí vận chuyển cho đơn từ 20,000,000đ':'Free shipping on orders from 20,000,000đ', 'Chưa hỗ trợ giao hỏa tốc tới khu vực này':'Express delivery is not available for this area', 'DAFC chưa giao hàng tới khu vực này':'DAFC does not deliver to this area yet', 'DAFC chưa giao hàng tới khu vực của địa chỉ này. Hãy chọn địa chỉ khác.':'DAFC does not deliver to the area of this address yet. Please choose another address.', 'Theo quy tắc':'By rules', 'Có phí':'With fee', 'Ngoài vùng':'Out of area',
   /* 16/10/2026 — lô 5: Thanh toán (hết hàng lúc đặt · lý do thất bại · giỏ rỗng · bánh răng). */
-  'Giỏ hàng của bạn đang trống':'Your shopping cart is empty', 'Còn hàng':'Available', 'Có sản phẩm vừa hết hàng':'An item has just gone out of stock', 'Sản phẩm trong đơn đã hết hàng':'The items in your order are out of stock', 'Thẻ của bạn đã hết hạn — vui lòng dùng thẻ khác. Tiền chưa bị trừ. Đơn':'Your card has expired — please use another card. Nothing has been charged. Order', 'Mã OTP không đúng hoặc đã hết hạn — vui lòng thử lại. Tiền chưa bị trừ. Đơn':'The OTP is incorrect or has expired — please try again. Nothing has been charged. Order', 'Giao dịch vượt hạn mức của thẻ — vui lòng dùng thẻ khác hoặc liên hệ ngân hàng. Tiền chưa bị trừ. Đơn':'The transaction exceeds your card limit — please use another card or contact your bank. Nothing has been charged. Order', 'Tài khoản không đủ số dư — vui lòng dùng thẻ khác. Tiền chưa bị trừ. Đơn':'Insufficient funds — please use another card. Nothing has been charged. Order', 'Hết hàng lúc đặt':'Out of stock at order', 'Lý do thất bại':'Failure reason', 'Chung':'Generic', 'Thẻ hết hạn':'Card expired', 'Sai OTP':'Wrong OTP', 'Hạn mức':'Over limit', 'Hết tiền':'No funds',
+  'Giỏ hàng của bạn đang trống':'Your shopping cart is empty', 'Còn hàng':'Available', 'Có sản phẩm vừa hết hàng':'An item has just gone out of stock', 'Sản phẩm trong đơn đã hết hàng':'The items in your order are out of stock', 'Thẻ của bạn đã hết hạn — vui lòng dùng thẻ khác. Tiền chưa bị trừ.':'Your card has expired — please use another card. Nothing has been charged.', 'Mã OTP không đúng hoặc đã hết hạn — vui lòng thử lại. Tiền chưa bị trừ.':'The OTP is incorrect or has expired — please try again. Nothing has been charged.', 'Giao dịch vượt hạn mức của thẻ — vui lòng dùng thẻ khác hoặc liên hệ ngân hàng. Tiền chưa bị trừ.':'The transaction exceeds your card limit — please use another card or contact your bank. Nothing has been charged.', 'Tài khoản không đủ số dư — vui lòng dùng thẻ khác. Tiền chưa bị trừ.':'Insufficient funds — please use another card. Nothing has been charged.', 'Hết hàng lúc đặt':'Out of stock at order', 'Lý do thất bại':'Failure reason', 'Chung':'Generic', 'Thẻ hết hạn':'Card expired', 'Sai OTP':'Wrong OTP', 'Hạn mức':'Over limit', 'Hết tiền':'No funds',
   /* 16/10/2026 — lô 4: Tài khoản (đơn trống · điểm · địa chỉ đầy · bánh răng; hai thẻ bảo mật + hộp xác nhận của chúng đã bỏ 19/10/2026). */
   'Đến giỏ hàng':'Go to your cart', 'Bạn chưa có đơn hàng nào':'You have no orders yet', 'Các đơn bạn đặt sẽ xuất hiện ở đây để bạn theo dõi.':'Orders you place will appear here so you can track them.', 'Chưa có giao dịch điểm':'No points activity yet', 'Mua sắm tại DAFC để tích điểm — mỗi 100.000 ₫ được 1 điểm.':'Shop at DAFC to earn points — every 100,000 ₫ earns 1 point.', 'Bạn chưa có điểm thưởng':'You have no reward points yet', 'Điểm thưởng sắp hết hạn':'Reward points expiring soon', 'Bạn đã lưu tối đa 10 địa chỉ. Hãy xoá bớt một địa chỉ để thêm địa chỉ mới.':'You have saved the maximum of 10 addresses. Delete one to add a new address.', 'Bạn đã lưu tối đa 10 địa chỉ':'You have saved the maximum of 10 addresses', 'Đăng nhập để xem trong Tài khoản':'Sign in to see it in Account', 'Dữ liệu tài khoản':'Account data', 'Đầy đủ':'Full data', 'Khách mới':'New customer', 'Sắp hết hạn':'Expiring soon', '6 địa chỉ':'6 addresses', 'Đầy (10)':'Full (10)', 'Hạng thành viên':'Membership tier',
   /* 16/10/2026 — lô 3: kiểm ô VAT · khoảng giá · phiếu mua hàng. */
   'Nhập địa chỉ':'Enter your address', 'Nhập email nhận hóa đơn VAT':'Enter the email for the VAT invoice', 'Nhập tên công ty':'Enter the company name', 'Nhập địa chỉ công ty':'Enter the company address', 'Nhập mã số thuế':'Enter the tax code', 'Mã số thuế gồm 10 hoặc 13 số':'Tax code must be 10 or 13 digits', 'Còn thiếu thông tin hóa đơn VAT':'Some VAT invoice details are missing', 'Giá “Từ” không được lớn hơn giá “Đến”':'The “From” price cannot be higher than the “To” price', 'Phiếu mua hàng không hợp lệ':'Invalid voucher', 'Phiếu mua hàng đã hết hạn':'This voucher has expired', 'Phiếu mua hàng đã được sử dụng':'This voucher has already been used', 'Phiếu mua hàng đã được áp dụng':'This voucher is already applied', 'Phiếu mua hàng':'Voucher', 'Hợp lệ':'Valid', 'Sai mã':'Wrong code', 'Hết hạn':'Expired', 'Đã dùng':'Used',
-  'Thanh toán không thành công':'Payment failed', 'Phiên thanh toán đã hết hạn':'Payment session expired',
+  'Thanh toán không thành công':'Payment failed', 'Giao dịch chưa được hoàn tất.':'The transaction was not completed.', 'Vui lòng thử lại hoặc chọn phương thức khác.':'Please try again or choose another payment method.',   /* 02/12/2026: màn thất bại gộp — 2 câu mới của user; bỏ 'Phiên thanh toán đã hết hạn' + 2 câu của màn hết hạn / thất bại cũ */
   /* 21/10/2026 — trang 404 / 503 (user: "tạo trang 404 với 503 luôn nhé"). Trang 404 thật của shop.dafc.com.vn chỉ có bản tiếng Việt (cả đường /en/), nên EN là bản TỰ DỊCH, chờ duyệt; đã soát 0 giá trị EN trùng khoá cũ (trùng là I18N_REV đảo sai). 'Về trang chủ' / 'Tiếp tục mua sắm' dùng lại khoá có sẵn. */
   'Xin lỗi, trang bạn đang tìm kiếm không tồn tại':'Sorry, the page you are looking for does not exist',
   'Đường dẫn có thể đã thay đổi hoặc không còn tồn tại. Bạn có thể quay về trang chủ hoặc tiếp tục chọn mua theo ngành hàng.':'The link may have changed or no longer exists. You can go back to the homepage or keep shopping by category.',
@@ -25077,7 +25776,6 @@ const I18N = {
   'Chưa có thông tin người nhận':'No recipient details yet',
   'Đơn hàng đang được xử lý. Bạn không cần đặt lại.':'Your order is being processed. No need to place it again.',
   'Đơn hàng đang chờ thanh toán. Bạn không cần đặt lại.':'Your order is awaiting payment. No need to place it again.',
-  'Quay lại đơn hàng':'Back to order',
   /* Màn Hoàn tất tách 2 câu bằng <br> nên applyLang tra từng đoạn text riêng —
      phải có đủ 2 khoá, không dùng được khoá câu dài ở trên. */
   /* 03/10/2026 — màn Hoàn tất đơn giản hoá theo website: MỘT đoạn cảm ơn (cả đoạn là một nút chữ nên là một khoá). */
@@ -25945,7 +26643,6 @@ const I18N = {
   'Mua 2 giảm thêm 5%, mua 3 giảm thêm 10%':'Extra 5% on 2 items, extra 10% on 3 items',
   'Mua 2 sản phẩm giảm thêm 5%. Mua 3 sản phẩm trở lên giảm thêm 10%.':'Buy 2 items for an extra 5% off. Buy 3 or more for an extra 10% off.',
   'Mua càng nhiều, giảm càng sâu':'Buy more, save more',
-  'Phiên thanh toán chỉ có hiệu lực 15 phút. Tiền chưa bị trừ — thanh toán lại đơn':'The payment session is valid for 15 minutes only. Nothing has been charged — pay again for order',
   'Mã đơn gồm chữ DA và 12 chữ số, ví dụ DA000000103015.':'An order number is DA followed by 12 digits, for example DA000000103015.',
   'Mũi nhọn':'Pointed toe',
   'Mũi tròn':'Round toe',
@@ -25967,7 +26664,6 @@ const I18N = {
   'Nguyên giá':'Full price',
   'Nguyễn':'Nguyen',
   'Nguyễn Văn A':'Nguyen Van A',
-  'Ngân hàng từ chối giao dịch. Tiền chưa bị trừ. Đơn':'The bank declined the transaction. Nothing has been charged. Order',
   'Ngực (CM)':'Bust (CM)',
   'Nhận lại mã (<span id="otpTimer">180</span>s)':'Resend code (<span id="otpTimer">180</span>s)',   /* số 180 = OTP_RESEND_SEC */
   'Nhập email nhận xác nhận đơn':'Enter the email for your order confirmation',
@@ -26239,6 +26935,9 @@ const I18N = {
   /* 25/11/2026: hộp xác nhận "Xóa sản phẩm" ở màn giỏ (confirmDialog). Tiêu đề dùng khoá SẴN CÓ 'Xóa sản phẩm':'Remove item'; nút 'Huỷ':'Cancel' · 'Xoá':'Delete'. EN gọi giỏ là "cart" như 'Added to your cart'. */
   'Bạn chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng không?':'Are you sure you want to remove this item from your cart?',
   'Bạn chắc chắn muốn xóa các sản phẩm đã chọn khỏi giỏ hàng không?':'Are you sure you want to remove the selected items from your cart?',
+  /* 02/12/2026: khối "Sản phẩm không khả dụng" ở giỏ (cùng mã với index.html). Nút "Xóa tất cả" KHÔNG đi bằng khoá tĩnh (khoá 'Xóa tất cả' đã là 'CLEAR ALL' của bộ lọc) mà bằng data-en="Delete all" ngay trên nút. */
+  'Sản phẩm không khả dụng':'Unavailable items',
+  'Bạn chắc chắn muốn xóa tất cả sản phẩm không khả dụng khỏi giỏ hàng không?':'Are you sure you want to remove all unavailable items from your cart?',
   'Đã đăng xuất':'Signed out',
   'Đóng mở bằng nút bấm và khóa kéo ẩn phía trước':'Press-stud and concealed front zip fastening',
   'Đăng ký thành viên DAFC':'Join DAFC membership',
@@ -26442,6 +27141,42 @@ const I18N = {
   'Xem sản phẩm thêu chữ':'Shop embroidery',
   'Chùm tia laser nhỏ khắc lên kim loại cho độ chi tiết rất cao. Áp dụng cho các mẫu chọn lọc, chỉ có trên website.':'A tiny laser beam etches metal with a very high level of detail. Available on selected styles, online only.',
   'Xem sản phẩm khắc laser':'Shop laser etching',
+  /* ── TUMI · TRANG HÃNG (02/12/2026): tên 26 SP + nhãn ô dải danh mục. EN tự viết theo tên sản phẩm của TUMI. Cả 2 file cùng bộ khoá. ── */
+  'Cá nhân hoá':'Personalization',
+  'Vali':'Luggage',
+  'TUMI là thương hiệu vali, túi và phụ kiện du lịch cao cấp của Mỹ, nổi tiếng với chất liệu bền bỉ, thiết kế tinh gọn và công năng dành cho người thường xuyên di chuyển.':'TUMI is an American premium luggage, bag and travel accessories brand, known for durable materials, streamlined design and functionality built for people who travel often.',
+  'Vali xách tay mở rộng cỡ trung':'Medium Expandable Carry-On Suitcase',
+  'Balo laptop Detrick':'Detrick Laptop Backpack',
+  'Túi tote Adatto':'Adatto Tote Bag',
+  'Túi đeo chéo Teghan':'Teghan Crossbody Bag',
+  'Vali ký gửi cỡ trung':'Medium Check-In Suitcase',
+  'Balo du lịch Celina':'Celina Travel Backpack',
+  'Túi đeo ngực phối balo Knight':'Knight Backpack Sling Bag',
+  'Túi tote Valetta cỡ trung':'Valetta Medium Tote Bag',
+  'Balo công sở Warren':'Warren Business Backpack',
+  'Túi duffel Reconnaissance':'Reconnaissance Duffel Bag',
+  'Túi đeo chéo Mayport':'Mayport Crossbody Bag',
+  'Túi công sở Avondale':'Avondale Briefcase',
+  'Vali xách tay Léger cỡ nhỏ':'Léger Small Carry-On Suitcase',
+  'Balo cỡ lớn 25L':'Large 25L Backpack',
+  'Túi đeo vai Olas cỡ nhỏ':'Olas Small Shoulder Bag',
+  'Túi bucket Olas cỡ nhỏ':'Olas Small Bucket Bag',
+  'Balo laptop Halsey':'Halsey Laptop Backpack',
+  'Túi đeo ngực phối logo':'Logo Sling Bag',
+  'Túi tote Q':'Q Tote Bag',
+  'Túi công sở Academy':'Academy Business Bag',
+  'Ví đựng thẻ khóa kéo chữ L':'L-Zip Card Holder',
+  'Ví gập Global phối ngăn đựng thẻ rời':'Global Bifold Wallet with Removable Card Case',
+  'Ví cầm tay phối khóa kéo':'Zip Clutch',
+  'Thắt lưng da phối khóa vuông':'Leather Belt with Square Buckle',
+  'Ví hộ chiếu phối khóa kéo':'Zip Passport Case',
+  'Bình nước giữ nhiệt 500ml':'Insulated Water Bottle 500ml',
+  'Vali xách tay cỡ trung':'Medium Carry-On Suitcase',
+  'Vali xách tay cỡ lớn':'Large Carry-On Suitcase',
+  'Vali ký gửi cỡ lớn':'Large Check-In Suitcase',
+  'Túi bucket Olas cỡ trung':'Olas Medium Bucket Bag',
+  'Ví nắp gập Olas cỡ nhỏ':'Olas Small Flap Wallet',
+  'Ví đeo chéo Olas cỡ nhỏ':'Olas Small Crossbody Wallet',
   'Series Artists of Note, hợp tác cùng nhà thiết kế giày Ancuta Sarca.':'The Artists of Note series, made with shoe designer Ancuta Sarca.',
   'Hương thơm cho mỗi ngày':'Scents for every day',
   'Mùi hương đậm chất riêng, làm ngày bình thường thêm đầy đặn.':'Characterful scents that make an ordinary day feel fuller.',
@@ -26590,6 +27325,8 @@ const I18N_RE = [
   [/^Đơn hàng #(\S+)$/, 'Order #$1'],
   /* 24/09/2026 — đếm số món ở tiêu đề giỏ desktop: "(5 sản phẩm)" (lệnh user 18/09). */
   [/^\((\d+) sản phẩm\)$/,           '($1 items)'],
+  [/^Đã xóa (\d+) sản phẩm$/,         '$1 items removed'],  // 02/12/2026: toast xoá nhóm ("Xoá" ở hàng Chọn tất cả · "Xóa tất cả" của khối không khả dụng) — cùng luật index.html
+  [/^Đã khôi phục (\d+) sản phẩm$/,   '$1 items restored'],
   /* 30/09/2026 — dot ra soat i18n: cac chuoi CO SO / CO TEN RIENG nen phai di bang luat. */
   [/^Chỉ còn (\d+) sản phẩm$/,        'Just $1 left'],
   [/^([\d.,]+) điểm$/,                '$1 points'],
@@ -26667,6 +27404,9 @@ const I18N_REV_RE = [
   [/^([\d.]+) reward points$/,        '$1 điểm thưởng'],
   [/^Cart \((\d+)\)$/,                 'Giỏ hàng ($1)'],
   [/^Select all \( (\d+) products \)$/, 'Chọn tất cả ( $1 sản phẩm )'],
+  [/^\((\d+) items\)$/,                '($1 sản phẩm)'],     // 02/12/2026: chiều EN → VI của 3 luật đếm giỏ (tiêu đề "(5 sản phẩm)" · toast xoá / khôi phục nhóm)
+  [/^(\d+) items removed$/,            'Đã xóa $1 sản phẩm'],
+  [/^(\d+) items restored$/,           'Đã khôi phục $1 sản phẩm'],
   [/^1 gift$/,                        '1 quà'],
   [/^(\d+) gifts$/,                   '$1 quà'],
   [/^Spend ([\d.]+ ₫) more to get$/,  'Mua thêm $1 để nhận'],
@@ -27073,12 +27813,13 @@ function restoreScrollY(y) {
        (1) vừa được phục vụ chính tại đuôi đó (RESP.alias()) ⇒ chứng minh đủ; (2) host trả header `X-DAFC-Routes: tumi` (vercel.json) — dò bằng
        MỘT yêu cầu HEAD vào chính trang đang mở (luôn 200, KHÔNG sinh dòng 404 đỏ trong console như dò thẳng /tumi).
        python http.server / file:// / host không rewrite ⇒ ROUTE_OK luôn false ⇒ go() ghi history Y NHƯ CŨ (không URL).
-   · MÀN ↔ ĐUÔI: routeAliasNow() (chiều ngược của RESP.routes). Trang TUMI đang hiện ⇒ `/tumi`; màn khác ⇒ ROUTE_HOME (địa chỉ của chính bản này).
-     Lưới sản phẩm của TUMI (plpMode.all) KHÔNG phải trang biên tập nên không mang đuôi. Back / Forward: trình duyệt tự khôi phục địa chỉ của entry;
+   · MÀN ↔ ĐUÔI: routeAliasNow() (chiều ngược của RESP.routes). Trang HÃNG TUMI đang hiện (kể cả đang lọc) ⇒ `/tumi`; trang "Cá nhân hoá" (màn `tumiPersonal`) ⇒ `/tumi-ca-nhan-hoa`; màn khác ⇒ ROUTE_HOME (địa chỉ của chính bản này).
+     Back / Forward: trình duyệt tự khôi phục địa chỉ của entry;
      routeSync() chỉ chữa trường hợp nội dung sau Back khác entry (vd. PLP → PLP không khôi phục plpMode) để địa chỉ không nói dối.
    · `current` / `plpMode` / brandKey() chỉ đọc lúc gọi (không lúc khai báo) nên đặt khối này trước go() là an toàn. */
 let ROUTE_OK = false, ROUTE_BASE = '/', ROUTE_HOME = '';
-const routeAliasNow = () => (current === 'plp' && plpMode.type === 'brand' && !plpMode.all && brandKey(plpMode.brand) === 'TUMI') ? 'tumi' : '';
+const routeAliasNow = () => (current === 'plp' && plpMode.type === 'brand' && brandKey(plpMode.brand) === 'TUMI') ? 'tumi'
+  : current === 'tumiPersonal' ? 'tumi-ca-nhan-hoa' : '';
 function navUrl() {   // địa chỉ ứng với màn ĐANG hiện; undefined = không đổi (như cũ)
   if (!ROUTE_OK) return undefined;
   const a = routeAliasNow();
@@ -27206,11 +27947,11 @@ window.addEventListener('popstate', (e) => {
      `plp`, mà plpMode là biến toàn cục — không khôi phục thì Back từ lưới dựng lại đúng lưới chứ không về hub. Entry khác không mang
      `plp` nên không đổi gì. */
   const hubBack = !!(e.state && e.state.plp);
-  if (hubBack) plpMode = e.state.plp;
-  /* 07/10/2026 — cổng thanh toán (#pay) là màn BẮC CẦU, không phải đích để quay lại: chỉ trang thất bại / hết phiên (còn nút Thử lại / Quay lại) dựng lại được.
+  if (hubBack) { plpMode = e.state.plp; if (Array.isArray(e.state.pf)) plpFilters = [...e.state.pf]; }   // 02/12/2026: `pf` = bộ lọc lúc rời trang hãng TUMI (ô Cá nhân hoá)
+  /* 07/10/2026 — cổng thanh toán (#pay) là màn BẮC CẦU, không phải đích để quay lại: chỉ trang thất bại (còn nút Thanh toán lại / Quay lại giỏ hàng; 02/12/2026: trang hết phiên đã gộp vào đó) dựng lại được.
      Hết phiên cổng (vừa trả xong, hoặc đã rời) thì Back / Forward đi QUA nó — về màn "Đơn … đã được đặt" của checkout, hay màn trước đó — thay vì mở lại màn
      chuyển cổng không có gì để bấm (trước đây là màn mã QR cũ). window.history chứ không phải history: biến history của file này là mảng lịch sử nội bộ. */
-  if (target === 'pay' && payStage !== 'fail' && payStage !== 'timeout') { window.history.back(); return; }
+  if (target === 'pay' && payStage !== 'fail') { window.history.back(); return; }
   go(target, { back: true, fromPopstate: true, force: hubBack });   // force: đang đứng ở lưới (cũng là `plp`) nên go() sẽ nuốt lệnh nếu không ép dựng lại
   /* 01/12/2026 — địa chỉ phải khớp cái ĐANG hiện, kể cả khi go() nuốt lệnh (PLP ↔ PLP: Back / Forward không khôi phục plpMode nên nội dung có thể khác entry) — xem routeSync. */
   routeSync();
@@ -27642,8 +28383,8 @@ function ckGuard() {
    01/10/2026 — KHÁCH / USER CHỐT quy trình đặt hàng (xem khối "QUY TRÌNH ĐẶT HÀNG" ở ORDER_CARRIER): thanh toán thất bại ở bên thứ 3 KHÔNG có trạng thái lỗi — đơn đã nằm sẵn ở "Chờ thanh toán" (đơn được tạo NGAY khi
    bấm Đặt hàng, trước khi sang cổng) và chi tiết đơn có MỘT nút "Thanh toán lại" mở lại cổng này (payEnter). Vì thế ra khỏi cổng mà chưa trả (thất bại · hết phiên · "Quay lại đơn hàng") là VỀ CHI TIẾT ĐƠN, không còn
    đường "chọn cách thanh toán khác" quay lại checkout (giỏ đã chốt thành đơn rồi); thành công → đơn sang "Đang xử lý". Đơn hỗn hợp tách hai đơn con nhưng chỉ MỘT lần trả: payFor giữ cả hai mã. */
-let payStage = '', payTimer = null;   // payStage: '' (chưa có phiên) | 'redirect' | 'fail' | 'timeout' · payTimer: cú hẹn hết "đang chuyển cổng"
-let paySim = 'success';      // 'success' | 'fail' | 'timeout' — công tắc demo
+let payStage = '', payTimer = null;   // payStage: '' (chưa có phiên) | 'redirect' | 'fail' · payTimer: cú hẹn hết "đang chuyển cổng" (02/12/2026: bỏ 'timeout' — hết phiên gộp vào 'fail')
+let paySim = 'success';      // 'success' | 'fail' — công tắc demo (02/12/2026: bỏ 'timeout')
 /* ══ LÔ 5 — THANH TOÁN (16/10/2026): CHK-09 · CHK-27 · CHK-44 · CHK-54 ═══════════════════════════════════════════════════════════════
    Lệnh user: đọc dòng "Cần bổ sung" ở trang thống kê rồi tạo luôn. Công cụ cho người xem demo vẫn nằm ở BÁNH RĂNG (nhóm mới: Hàng trong đơn · Lý do thất bại · Vận chuyển), mặc định = hành vi cũ.
    · CHK-09 — vào Thanh toán khi giỏ rỗng / không món nào được chọn (Back / Forward, địa chỉ cũ) → báo + về Giỏ hàng (go() chặn; ckGuard() chặn thêm lúc bấm ĐẶT HÀNG). Ngoại lệ: đơn VỪA đặt (ckPlaced).
@@ -27654,7 +28395,7 @@ let oosSim = 'ok';           // 'ok' | 'oos' — bánh răng "Hàng trong đơn"
 let ckOosNote = null;        // { brand, name } — món vừa hết hàng; hộp báo ở bước Thanh toán sống tới khi đặt lại
 let payFailWhy = 'generic';  // 'generic' | 'expired' | 'otp' | 'limit' | 'funds' — bánh răng "Lý do thất bại"
 const PAY_FAIL_WHY = {
-  generic: 'Ngân hàng từ chối giao dịch. Tiền chưa bị trừ.',
+  generic: 'Giao dịch chưa được hoàn tất.',   // 02/12/2026: câu của user cho màn thất bại gộp (trước: "Ngân hàng từ chối giao dịch. Tiền chưa bị trừ.")
   expired: 'Thẻ của bạn đã hết hạn — vui lòng dùng thẻ khác. Tiền chưa bị trừ.',
   otp:     'Mã OTP không đúng hoặc đã hết hạn — vui lòng thử lại. Tiền chưa bị trừ.',
   limit:   'Giao dịch vượt hạn mức của thẻ — vui lòng dùng thẻ khác hoặc liên hệ ngân hàng. Tiền chưa bị trừ.',
@@ -27740,7 +28481,7 @@ const NET_SUB = 'Mất kết nối mạng. Kiểm tra đường truyền rồi t
 /* [selector, tiêu đề, dòng phụ, neo(el) → phần tử, vị trí chèn (insertAdjacentElement), margin ('' = tự tính để cách 16px), phạm vi: selector tổ tiên (tuỳ chọn)] */
 const NET_GATES = [
   ['[data-add]', 'Chưa thêm được vào giỏ hàng', NET_SUB, el => el.closest('#pdpCta') || el.parentElement, 'afterbegin', ''],
-  ['.cart-row .qty-btn, .cart-row .del, #delSelected', 'Chưa cập nhật được giỏ hàng', 'Mất kết nối mạng. Thay đổi của bạn chưa được lưu.', () => document.querySelector('#cartList'), 'beforebegin', '0 16px 16px'],
+  ['.cart-row .qty-btn, .cart-row .del, #delSelected, #delUnavail', 'Chưa cập nhật được giỏ hàng', 'Mất kết nối mạng. Thay đổi của bạn chưa được lưu.', () => document.querySelector('#cartList'), 'beforebegin', '0 16px 16px'],
   ['#applyCode, #applyPbh, #ckApplyCode', 'Chưa áp dụng được mã', NET_SUB, el => el.closest('.flex.items-start') || el, 'afterend', ''],
   ['[data-nav="done"]', 'Chưa đặt được hàng', 'Mất kết nối mạng. Đơn hàng chưa được đặt và bạn chưa bị trừ tiền.', el => document.querySelector('#ckCta') || el.parentElement, 'afterbegin', '', '[data-screen="checkout"]'],
   ['#showMore', 'Chưa tải được thêm sản phẩm', NET_SUB, el => el.parentElement, 'beforebegin', '16px 24px 0'],   // desktop: lưới sản phẩm lề 24
@@ -28265,26 +29006,18 @@ function screenPAY() {
   </div>`;
 
   /* 21/10/2026 (user chọn bộ C): thất bại = thẻ + huy hiệu đỏ X · hết hạn = đồng hồ + huy hiệu vàng "!" (statusIcon 'error' / 'warning', khối 80) — thay vòng viền đỏ / xám Ø64 cũ; cùng cỡ với biểu tượng màn Hoàn tất. 21/10/2026 (user: "24 cho đồng bộ nhé"): tiêu đề thất bại / hết hạn nâng 12 → 24 (t-display-title như màn Hoàn tất, chữ cân dòng; khe tiêu đề → mô tả 8 → 12); 21/10/2026 (user: "nâng 24 luôn nhé"): "Đang chuyển tới cổng thanh toán" (màn con quay) cũng 24 — cả họ cổng thanh toán cùng một cỡ tiêu đề. */
+  /* 02/12/2026 (user: "2 cái này gom lại là 1" — màn "Thanh toán không thành công" + màn "Phiên thanh toán đã hết hạn"): HẾT PHIÊN không còn màn riêng; mọi ca chưa trả được (ngân hàng từ chối · hết phiên 15 phút…) về MỘT màn — icon thẻ, tiêu đề "Thanh toán không thành công".
+     Chữ do user viết, mỗi ý một dòng: giao dịch chưa hoàn tất (dòng đầu = PAY_FAIL_WHY, bánh răng "Lý do thất bại") · đơn VẪN chờ thanh toán (mã đậm) · thử lại hoặc chọn phương thức khác. Hai nút: "Thanh toán lại" (→ payEnter) + "Quay lại giỏ hàng" (→ màn Giỏ; giỏ đã dọn lúc Đặt hàng nên là giỏ trống — xem handler data-pay-back).
+     "Đơn hàng" bọc data-en vì khoá chung 'Đơn hàng' = "Orders" (cả câu EN phải là "Order … is still awaiting payment."). text-wrap:pretty ở đoạn mô tả: giữ cùng cách ngắt dòng với mobile (khổ 1440 mỗi ý vừa một dòng). */
   if (payStage === 'fail') return shell(`
     ${stateIcon('card')}
     <div class="flex flex-col gap-3">
       <h2 class="t-display-title font-light text-foreground" style="text-wrap:balance">Thanh toán không thành công</h2>
-      <p class="t-multiline text-muted-foreground">${PAY_FAIL_WHY[payFailWhy] || PAY_FAIL_WHY.generic} Đơn <span class="font-medium text-foreground">${oid}</span> vẫn đang chờ thanh toán.</p>
-    </div>
-    <div class="w-full flex flex-col gap-2.5">
-      <button data-pay-retry class="t-multiline w-full h-12 rounded-xs bg-primary text-primary-foreground font-semibold btn-p press">Thử lại</button>
-      <button data-pay-back class="t-multiline w-full h-12 rounded-xs border border-border font-medium text-foreground btn-o press">Quay lại đơn hàng</button>
-    </div>`);
-
-  if (payStage === 'timeout') return shell(`
-    ${stateIcon('clock')}
-    <div class="flex flex-col gap-3">
-      <h2 class="t-display-title font-light text-foreground" style="text-wrap:balance">Phiên thanh toán đã hết hạn</h2>
-      <p class="t-multiline text-muted-foreground">Phiên thanh toán chỉ có hiệu lực 15 phút. Tiền chưa bị trừ — thanh toán lại đơn <span class="font-medium text-foreground">${oid}</span>.</p>
+      <p class="t-multiline text-muted-foreground" style="text-wrap:pretty">${PAY_FAIL_WHY[payFailWhy] || PAY_FAIL_WHY.generic}<br><span data-i18n-skip data-en="Order">Đơn hàng</span> <span class="font-medium text-foreground">${oid}</span> vẫn đang chờ thanh toán.<br>Vui lòng thử lại hoặc chọn phương thức khác.</p>
     </div>
     <div class="w-full flex flex-col gap-2.5">
       <button data-pay-retry class="t-multiline w-full h-12 rounded-xs bg-primary text-primary-foreground font-semibold btn-p press">Thanh toán lại</button>
-      <button data-pay-back class="t-multiline w-full h-12 rounded-xs border border-border font-medium text-foreground btn-o press">Quay lại đơn hàng</button>
+      <button data-pay-back class="t-multiline w-full h-12 rounded-xs border border-border font-medium text-foreground btn-o press">Quay lại giỏ hàng</button>
     </div>`);
 
   // payStage === 'redirect' (và #pay mở thẳng khi chưa có phiên): con quay. Kết cục do payResolve đọc sau 1,4 s — payEnter đặt hẹn giờ.
@@ -28301,12 +29034,11 @@ function screenPAY() {
 function payStopTimer() { if (payTimer) { clearTimeout(payTimer); payTimer = null; } }
 
 /* Hết "đang chuyển cổng": ra kết cục theo công tắc paySim của bảng cài đặt demo — KHÔNG còn màn mã QR + nút "Tôi đã thanh toán" ở giữa (07/10/2026).
-   Thất bại / hết phiên → màn tương ứng. Thành công → các đơn của nhóm sang "Đang xử lý": vừa đặt hàng → màn Hoàn tất; "Thanh toán lại" ở chi tiết đơn → về chi tiết đơn đó. */
+   Thất bại → MỘT màn thất bại (02/12/2026: bỏ màn "hết phiên" riêng, gộp vào đây). Thành công → các đơn của nhóm sang "Đang xử lý": vừa đặt hàng → màn Hoàn tất; "Thanh toán lại" ở chi tiết đơn → về chi tiết đơn đó. */
 function payResolve() {
   payTimer = null;
   if (current !== 'pay') return;
-  if (paySim === 'fail')    { payStage = 'fail';    go('pay', { force: true }); return; }
-  if (paySim === 'timeout') { payStage = 'timeout'; go('pay', { force: true }); return; }
+  if (paySim === 'fail') { payStage = 'fail'; go('pay', { force: true }); return; }
   payMarkPaid(payFor); payStage = '';
   if (payFrom === 'checkout') { go('done'); return; }
   currentOrder = payFor[0] || currentOrder;
@@ -29492,11 +30224,11 @@ function wire(root) {
     scrollCleanups.push(payStopTimer);
     /* Thử lại / Thanh toán lại: MỘT phiên cổng mới — chuyển cổng rồi ra kết cục theo công tắc, y như lần đầu. */
     root.querySelectorAll('[data-pay-retry]').forEach(b => b.addEventListener('click', () => payEnter(payFor, payFrom)));
-    /* Ra khỏi cổng mà chưa trả: về chi tiết đơn, đơn vẫn "Chờ thanh toán" với nút "Thanh toán lại". */
+    /* Ra khỏi cổng mà chưa trả: 02/12/2026 (user viết lại màn thất bại gộp: nút "Quay lại giỏ hàng") → màn GIỎ HÀNG. Đơn vẫn "Chờ thanh toán" (tab Đơn hàng / Theo dõi đơn, nút "Thanh toán lại"); giỏ đã được dọn lúc bấm Đặt hàng (placeOrder) nên giỏ ở đây là giỏ TRỐNG.
+       Trước 02/12: nút "Quay lại đơn hàng" → openOrderDetail(payFor[0]) (khách chốt 01/10: ra khỏi cổng chưa trả = về chi tiết đơn). */
     root.querySelectorAll('[data-pay-back]').forEach(b => b.addEventListener('click', () => {
       payStage = '';
-      currentOrder = payFor[0] || currentOrder;
-      openOrderDetail(currentOrder);
+      go('cart');
     }));
   }
 
@@ -29535,7 +30267,7 @@ function wire(root) {
       const hit = String(emailInp.value).trim().toLowerCase() === PROFILE.email.toLowerCase();
       known.classList.toggle('hidden', !hit);
       if (!hit) { known.innerHTML = ''; return; }
-      known.innerHTML = `<p class="t-single text-foreground-alt">Email này đã có tài khoản. <button data-nav="login" class="underline font-medium text-foreground press">Đăng nhập</button> để dùng địa chỉ đã lưu và cộng điểm cho đơn này.</p>`;
+      known.innerHTML = `<p class="t-single text-foreground-alt">Email này đã có tài khoản. <button data-login-pop class="underline font-medium text-foreground press">Đăng nhập</button> để dùng địa chỉ đã lưu và cộng điểm cho đơn này.</p>`;
       wire(known);
     });
 
@@ -30143,7 +30875,7 @@ function wire(root) {
      trả về nguyên nhóm kèm đúng trạng thái tick của từng món. */
   const delSel = root.querySelector('#delSelected');
   if (delSel) delSel.addEventListener('click', () => {
-    const picked = cartItems().filter(c => c.sel !== false);
+    const picked = cartItems().filter(c => c.sel !== false && !cartUnavail(c));   // 02/12/2026: món không khả dụng có khối + nút "Xóa tất cả" riêng, "Xoá" ở hàng này chỉ lo danh sách mua được
     if (!picked.length) { toast('Chưa chọn sản phẩm nào', 'warn'); return; }
     /* 25/11/2026 — cũng hỏi xác nhận, CÙNG hộp "Xóa sản phẩm" của xoá lẻ (xem delRow). Chọn đúng 1 món thì dùng NGUYÊN câu của xoá lẻ;
        từ 2 món trở lên đổi "sản phẩm này" → "các sản phẩm đã chọn" (không đưa số vào câu: khoá i18n tĩnh, không phải đẻ luật regex). */
@@ -30158,6 +30890,35 @@ function wire(root) {
         toast(`Đã xóa ${picked.length} sản phẩm`, { label: 'Hoàn tác', fn: () => {
           snap.forEach(({ c, sel }) => { c.removed = false; c.sel = sel; });
           rerenderCart();
+          toast('Đã khôi phục ' + snap.length + ' sản phẩm', 'ok');
+        } });
+      },
+    });
+  });
+
+  /* 02/12/2026 (lệnh user, desktop = mobile): "Xóa tất cả" của khối "Sản phẩm không khả dụng" — xoá CẢ NHÓM món không mua được (hết hàng…) trong một lượt, cùng khuôn nút "Xoá" ở hàng Chọn tất cả:
+     hộp xác nhận "Xóa sản phẩm" → đánh dấu removed → vẽ lại màn → MỘT toast "Hoàn tác" trả cả nhóm kèm đúng trạng thái tick cũ. Chỉ đụng món không khả dụng, không động tới món đang mua. */
+  /* "Xem thêm" / "Thu gọn" của khối: chỉ lật class .is-open (CSS ẩn / hiện dòng từ thứ 2 và đổi nhãn) — không dựng lại gì. Khối chỉ có nút này khi ≥ 2 món. */
+  const unMore = root.querySelector('#unavailMore');
+  if (unMore) unMore.addEventListener('click', () => {
+    const ub = unMore.closest('#cartUnavail');
+    if (ub) unMore.setAttribute('aria-expanded', String(ub.classList.toggle('is-open')));
+  });
+  const delUn = root.querySelector('#delUnavail');
+  if (delUn) delUn.addEventListener('click', () => {
+    const gone = cartItems().filter(cartUnavail);
+    if (!gone.length) return;
+    confirmDialog({
+      title: 'Xóa sản phẩm',
+      text: gone.length === 1 ? 'Bạn chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng không?' : 'Bạn chắc chắn muốn xóa tất cả sản phẩm không khả dụng khỏi giỏ hàng không?',
+      from: delUn,
+      onYes: () => {
+        const snap = gone.map(c => ({ c, sel: c.sel }));
+        gone.forEach(c => { c.removed = true; c.sel = false; });
+        syncCartBadge(); rerenderCart();   // chấm đếm trên icon giỏ đếm SỐ DÒNG nên phải đồng bộ trước khi vẽ lại màn (navBar đọc cartQty)
+        toast(`Đã xóa ${gone.length} sản phẩm`, { label: 'Hoàn tác', fn: () => {
+          snap.forEach(({ c, sel }) => { c.removed = false; c.sel = sel; });
+          syncCartBadge(); rerenderCart();
           toast('Đã khôi phục ' + snap.length + ' sản phẩm', 'ok');
         } });
       },
@@ -30356,6 +31117,15 @@ function wire(root) {
   // category cards -> PLP chế độ danh mục
   root.querySelectorAll('[data-cate]').forEach(b =>
     b.addEventListener('click', () => goPlp({ type: 'category', title: b.dataset.cate, crumbs: [] })));
+  // 02/12/2026 — ô dải danh mục của TRANG HÃNG có bộ lọc riêng (`f`, hiện chỉ TUMI): LỌC NGAY trong trang hãng thay vì sang PLP danh mục chung (nơi tiêu đề chỉ là nhãn, không lọc gì)
+  root.querySelectorAll('[data-brand-f]').forEach(b =>
+    b.addEventListener('click', () => goPlp({ type: 'brand', brand: plpBrandName(), filters: [b.dataset.brandF] })));
+  // 02/12/2026 — ô dải danh mục của TRANG HÃNG dẫn sang MÀN RIÊNG (`to`, hiện chỉ TUMI → tumiPersonal): chụp plpMode + bộ lọc vào entry đang đứng TRƯỚC khi rời, để Back về trang hãng ĐÚNG như lúc rời
+  // (plpMode / plpFilters là biến toàn cục, không chụp thì Back dựng trang hãng theo bộ lọc của lần xem SAU CÙNG) — cùng cách brandHubGo ghi cho hub; popstate đọc `pf`.
+  root.querySelectorAll('[data-brand-to]').forEach(b => b.addEventListener('click', () => {
+    if (current === 'plp') try { window.history.replaceState({ screen: 'plp', plp: { ...plpMode }, pf: [...plpFilters] }, ''); } catch (e) { /* file:// hoặc iframe chặn */ }
+    go(b.dataset.brandTo);
+  }));
 
   // (Đã xoá 12/08/2026: handler .brand-chip — không có element nào mang class
   //  này trong markup desktop, handler mồ côi từ fork mobile.)
@@ -30542,19 +31312,21 @@ function refreshCartAll(root) {
   refreshCartSummary(root);
   refreshCartGifts(root);
   const items = cartItems();
+  /* 02/12/2026: tiêu đề trang đếm TẤT CẢ dòng ("Giỏ hàng (5 sản phẩm)", kể cả món không khả dụng ở khối dưới hộp quà); hàng "Chọn tất cả · Xoá" chỉ lo món MUA ĐƯỢC nên đếm / ẩn / tick theo `avail`. */
+  const avail = items.filter(c => !cartUnavail(c));
   const cnt = root.querySelector('#cartCount');
-  if (cnt) cnt.textContent = `(${items.length} sản phẩm)`;
-  // ô tick tổng luôn nói đúng: chỉ "on" khi còn món và MỌI món đang được chọn
+  if (cnt) { cnt.textContent = `(${items.length} sản phẩm)`; if (LANG === 'en') applyLang(cnt, 'en'); }
+  // ô tick tổng luôn nói đúng: chỉ "on" khi còn món mua được và MỌI món mua được đang được chọn
   const master = root.querySelector('#selectAll .chk');
-  if (master) master.classList.toggle('on', items.length > 0 && items.every(c => c.sel !== false));
+  if (master) master.classList.toggle('on', avail.length > 0 && avail.every(c => c.sel !== false));
   /* 28/09/2026 (brief tr.19, user chốt 2A): giỏ rỗng thì ẨN hàng "Chọn tất cả · Xoá" —
      không còn món nào để tick/xoá. Ẩn cả ở lượt cập nhật tại chỗ, không chỉ lúc render,
      vì xoá món cuối trên trang không dựng lại màn. */
   const selRow = root.querySelector('#selectAll');
-  if (selRow && selRow.parentElement) selRow.parentElement.classList.toggle('hidden', items.length === 0);
+  if (selRow && selRow.parentElement) selRow.parentElement.classList.toggle('hidden', avail.length === 0);
   const lbl = root.querySelector('#selAllLabel');
   if (lbl && ckAuth) {
-    lbl.textContent = `Chọn tất cả ( ${items.length} sản phẩm )`;
+    lbl.textContent = `Chọn tất cả ( ${avail.length} sản phẩm )`;
     if (LANG === 'en') applyLang(lbl, 'en');
   }
 }
@@ -30570,7 +31342,7 @@ function refreshCartGifts(root) {
     CART.forEach((c, i) => {
       const rowEl = list.querySelector(`.cart-row[data-row="${i}"]`);
       const cur   = list.querySelector(`.gift-group[data-gift-of="${i}"]`);
-      const want  = !!(c.gift && GIFT_PROGRAMS[c.gift] && !c.removed && c.sel !== false && rowEl);
+      const want  = !!(c.gift && GIFT_PROGRAMS[c.gift] && !c.removed && c.sel !== false && !cartUnavail(c) && rowEl);
       if (want && !cur) {
         rowEl.insertAdjacentHTML('afterend', productGiftHTML(c, i));
         giftAppear(rowEl.nextElementSibling);
@@ -30746,9 +31518,11 @@ function rerenderCart(root, toTop) {
   if (!root) root = document.querySelector('[data-screen="cart"]');
   if (!root || !root.querySelector('#cartList')) return;
   const y = toTop ? 0 : curScrollY();   // toTop: vừa có món MỚI đứng đầu danh sách (addToCart) — đứng yên chỗ cũ là không thấy nó
+  const unavailOpen = !!root.querySelector('#cartUnavail.is-open');   // 02/12/2026: khối "Sản phẩm không khả dụng" đang mở hết thì vẽ lại (hoàn tác, đổi tick…) vẫn giữ mở; vào màn mới (go) luôn về mặc định 1 món
   scrollCleanups.forEach(fn => fn());
   scrollCleanups = [];
   root.innerHTML = RENDER.cart();
+  if (unavailOpen) { const ub = root.querySelector('#cartUnavail'), mo = ub && ub.querySelector('#unavailMore'); if (mo) { ub.classList.add('is-open'); mo.setAttribute('aria-expanded', 'true'); } }
   wire(root);
   localizeNew(root);
   const sc = root.querySelector('[data-scroller]') || root;
@@ -30801,8 +31575,15 @@ function syncQtyBtns(row, item) {
 
 function refreshCartCount(root) {
   const n = root.querySelectorAll('.cart-row').length;
+  /* 02/12/2026: khối "Sản phẩm không khả dụng" — xoá lẻ món CUỐI thì gỡ CẢ KHỐI (tiêu đề + nút "Xóa tất cả" không đứng trơ trọi); còn ≤ 1 món thì nút "Xem thêm / Thu gọn" hết việc → ẩn. */
+  const ub = root.querySelector('#cartUnavail');
+  if (ub) {
+    const nUn = ub.querySelectorAll('.cart-row').length;
+    if (!nUn) ub.remove();
+    else { const mo = ub.querySelector('#unavailMore'); if (mo) mo.classList.toggle('hidden', nUn < 2); }
+  }
   const el = root.querySelector('#cartCount');
-  if (el) el.textContent = `(${n} sản phẩm)`;
+  if (el) { el.textContent = `(${n} sản phẩm)`; if (LANG === 'en') applyLang(el, 'en'); }
   cartQty = n;
   document.querySelectorAll('.cart-badge').forEach(b => b.textContent = n);
   if (n === 0) {
@@ -31665,11 +32446,11 @@ document.body.insertAdjacentHTML('beforeend', `
       <!-- GIỎ HÀNG (16/10/2026, lô 8 "Cần bổ sung" · CART-53) — công cụ của người xem demo: "Đầy" đổ giỏ thành 20 dòng (trần số dòng) để xem giỏ dài và thử thêm dòng thứ 21; "Mẫu" trả giỏ 5 dòng như cũ. -->
       <div class="px-3 pt-3 pb-2">
         <p class="t-multiline tracking-[0.12em] text-muted-foreground">Giỏ hàng</p>
-        <p class="t-single sp-note text-muted-foreground">Trang Giỏ hàng: Đầy (20) = giỏ 20 dòng, thử thêm dòng thứ 21 từ trang sản phẩm. 2 ngày về = thêm 1 món đặt trước về ngày khác, bấm Đặt hàng ra 3 đơn con (màn Hoàn tất in mã tổng — gõ mã đó ở chân trang → Tra cứu đơn hàng thấy danh sách).</p>
+        <p class="t-single sp-note text-muted-foreground">Trang Giỏ hàng: Đầy (20) = giỏ 20 dòng, thử thêm dòng thứ 21 từ trang sản phẩm. 2 ngày về = thêm 1 món đặt trước về ngày khác, bấm Đặt hàng ra 3 đơn con (màn Hoàn tất in mã tổng — gõ mã đó ở chân trang → Tra cứu đơn hàng thấy danh sách). Hết hàng = 2 món hết hàng gom vào khối "Sản phẩm không khả dụng" dưới hộp Quà tặng (mặc định hiện 1 món, bấm "Xem thêm" mở hết; nút "Xóa tất cả" bên phải).</p>
       </div>
       <div class="px-3 pb-3">
         <div class="flex p-0.5 rounded-full bg-secondary" role="group" aria-label="Giỏ hàng">
-          ${[['base','Mẫu (5)'],['full','Đầy (20)'],['pre2','2 ngày về']].map(([id, label]) => `
+          ${[['base','Mẫu (5)'],['full','Đầy (20)'],['pre2','2 ngày về'],['oos','Hết hàng']].map(([id, label]) => `
             <button data-cartsim="${id}" class="t-multiline cartsimopt flex-1 h-8 rounded-full transition-colors press ${id === cartSim ? 'bg-background text-foreground font-medium shadow-sm' : 'text-muted-foreground'}">${label}</button>`).join('')}
         </div>
       </div>
@@ -31709,7 +32490,7 @@ document.body.insertAdjacentHTML('beforeend', `
       </div>
       <div class="px-3 pb-3">
         <div class="flex p-0.5 rounded-full bg-secondary" role="group" aria-label="Tình huống thanh toán">
-          ${[['success','Thành công'],['fail','Thất bại'],['timeout','Hết phiên']].map(([id, label]) => `
+          ${[['success','Thành công'],['fail','Thất bại']].map(([id, label]) => `
             <button data-paysim="${id}" class="t-multiline paysimopt flex-1 h-8 rounded-full transition-colors press ${id === paySim ? 'bg-background text-foreground font-medium shadow-sm' : 'text-muted-foreground'}">${label}</button>`).join('')}
         </div>
       </div>
@@ -32792,7 +33573,8 @@ document.body.insertAdjacentHTML('beforeend', `
       btn.innerHTML = html; btnDone(btn);
       ckAuth = true; ckStep = 0;   // vào checkout luôn mở bước Vận chuyển — xem ghi chú ở screenCHECKOUT
       closeLP();
-      go('checkout');
+      /* 02/12/2026 — mở từ chính trang thanh toán thì ĐANG ở `checkout`: go() nuốt lệnh cùng-màn nên phải force để trang vẽ lại ở trạng thái đã đăng nhập (hết khối nhắc, hiện sổ địa chỉ). Mở từ giỏ thì đi bình thường để nút Back còn về giỏ (force không đẩy history). */
+      go('checkout', current === 'checkout' ? { force: true } : undefined);
       toast('Đăng nhập thành công', 'ok');
     }, 700);
   });
@@ -32808,6 +33590,15 @@ document.body.insertAdjacentHTML('beforeend', `
     closeLP();
     authView = 'register'; authViewIntent = true;
     go('login');
+  });
+  /* 02/12/2026 — lối mở lại overlay đăng nhập từ TRANG THANH TOÁN (khách vãng lai). Hai nút mang `data-login-pop`: khối nhắc điểm thưởng + dòng "Email này đã có tài khoản"
+     (dòng sau dựng lúc blur ô email nên không có lúc `wire` — vì vậy uỷ quyền ở `document`, cùng cách với `[data-msg-go]`). Đăng nhập thành công ngay tại thanh toán: xem
+     nhánh `go('checkout', …)` ở #lpLogin. "Mua hàng không đăng nhập" ở đây chỉ đóng overlay (go('checkout') cùng màn bị nuốt) = tiếp tục với tư cách khách. */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-login-pop]');
+    if (!b) return;
+    e.preventDefault();
+    openLP();
   });
 })();
 /* ── TÓM TẮT GIỎ HÀNG — dropdown dưới icon giỏ ───────────────────────────────
@@ -32861,6 +33652,9 @@ document.body.insertAdjacentHTML('beforeend', `
           <span id="ccSub" class="t-single font-medium text-foreground"></span>
         </div>
         <button id="ccGoCart" class="t-multiline w-full h-12 rounded-xs bg-primary text-primary-foreground font-medium btn-p press">Xem giỏ hàng</button>
+        <!-- 02/12/2026: giỏ RỖNG thì CẢ CHÂN TẤM này ẩn (renderCC bật / tắt class hidden trên #ccFoot) — liên kết "Khám phá sản phẩm mới"
+             nằm trong thân tấm (#ccList), xem renderCC. Theo Figma state=empty 1909:167513: minicart-footer visible = false.
+             (Khối này nằm TRONG chuỗi template: không gõ dấu backtick trong comment này.) -->
       </div>
       <div class="safe-b"></div>
     </div>
@@ -32997,16 +33791,35 @@ document.body.insertAdjacentHTML('beforeend', `
 
   /* Dựng lại ruột tấm từ CART mỗi lần mở — tấm không giữ state riêng, nên thêm
      món / đổi số lượng / xoá món ở màn giỏ xong rê vào icon là thấy đúng ngay.
-     Giỏ rỗng (sau khi đặt hàng xong CART bị dọn): giấu dòng Tạm tính, giữ nút để
-     vẫn sang được màn giỏ — màn đó có khối "Giỏ hàng trống" đầy đủ. */
+     Giỏ rỗng (sau khi đặt hàng xong CART bị dọn): ẩn CẢ CHÂN TẤM (Tạm tính + nút); ruột
+     đổi theo brief khách + thiết kế Figma 02/12/2026 (xem khối ngay dưới). Màn giỏ vẫn có khối
+     "Giỏ hàng trống" đầy đủ riêng của nó, KHÔNG đổi.
+     02/12/2026 — GIỎ HÀNG TRỐNG THEO BRIEF KHÁCH (user: "cái giỏ hàng trống sẽ update
+     lại tương tự brief"; brief: "0 sản phẩm · thêm logo giỏ hàng giống ở dưới · KHÔNG CÓ
+     SẢN PHẨM TRONG GIỎ HÀNG · <KHÁM PHÁ SẢN PHẨM MỚI>"):
+       · tiêu đề "(N sản phẩm)" — đúng đơn vị như tiêu đề trang giỏ, MỘT đường cho mọi
+         trạng thái (không rẽ riêng N = 0, kẻo trống ghi "0 sản phẩm" mà có hàng lại "(5)");
+       · ruột = glyph túi stateIcon('bag') (40, muted — cùng icon màn giỏ trống, quy ước
+         30/11) + câu báo `.t-block-title` (Libre 16/24 chữ thường — cùng mặt chữ với tiêu đề
+         "Giỏ hàng") + liên kết `.cc-empty-link` (Inter 12/18 · 500 · HOA · gạch chân); khe 16,
+         đệm 32 trên / 40 dưới. THEO FIGMA USER TỰ SỬA (`state=empty` 1909:167513, user: "sài
+         cái này nhé"): bản đầu 02/12 là câu 14/20 HOA + nút đặc 48 ở chân — user đổi sang câu
+         chữ thường kiểu tiêu đề + liên kết gạch chân TRONG thân tấm (tấm 240, không chân);
+       · chân tấm: ẨN khi rỗng. Liên kết "Khám phá sản phẩm mới" (#ccGoNew) nằm TRONG #ccList
+         nên bị dựng lại mỗi lần renderCC — handler bắt bằng uỷ quyền ở #ccList (xem dưới). */
   const renderCC = () => {
     const items = cartItems();
-    cc.querySelector('#ccCount').textContent = `(${items.length})`;
-    cc.querySelector('#ccList').innerHTML = items.length
+    const n = items.length;
+    cc.querySelector('#ccCount').textContent = `(${n} sản phẩm)`;
+    cc.querySelector('#ccList').innerHTML = n
       ? items.map(ccRow).join('')
-      : '<p class="t-multiline py-10 text-center text-muted-foreground">Giỏ hàng trống</p>';
+      : `<div class="flex flex-col items-center gap-4 py-8 text-center">
+           ${stateIcon('bag')}
+           <p class="t-block-title text-foreground">Không có sản phẩm trong giỏ hàng</p>
+           <button id="ccGoNew" class="cc-empty-link text-foreground press">Khám phá sản phẩm mới</button>
+         </div>`;
     cc.querySelector('#ccSub').textContent = vndCom(cartSubtotal());
-    cc.querySelector('#ccSubRow').classList.toggle('hidden', !items.length);
+    cc.querySelector('#ccFoot').classList.toggle('hidden', !n);
     localizeNew(panel);
   };
 
@@ -33062,6 +33875,13 @@ document.body.insertAdjacentHTML('beforeend', `
   cc.querySelector('.cc-backdrop').addEventListener('click', closeCC);
   cc.querySelector('#ccClose').addEventListener('click', closeCC);
   cc.querySelector('#ccGoCart').addEventListener('click', () => { closeCC(); go('cart'); });
+  /* 02/12/2026 — nút của giỏ RỖNG: đi ĐÚNG đường của nút "Sản phẩm mới" ở subheader (dkCatAttrs:
+     ngành Làm đẹp mang dept 'Làm đẹp', ngành thời trang không mang crumbs) — PLP "Sản phẩm mới". */
+  cc.querySelector('#ccList').addEventListener('click', e => {
+    if (!e.target.closest('#ccGoNew')) return;   // uỷ quyền: #ccGoNew nằm trong #ccList, bị dựng lại mỗi lần renderCC
+    closeCC();
+    goPlp({ type: 'category', title: 'Sản phẩm mới', crumbs: dkDept === 'Làm đẹp' ? ['Làm đẹp'] : [] });
+  });
 })();
 
 /* ── Panel Tài khoản khi RÊ CHUỘT vào icon (14/09/2026, brief PDF trang 36:
