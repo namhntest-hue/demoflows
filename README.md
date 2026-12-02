@@ -6115,6 +6115,12 @@ Lệnh user (kèm ảnh dòng giỏ hàng đặt trước ghi đỏ "Không kh�
 - **Kiểm** (Chrome trong app, 375 · 1440): hero 375 × 208,6 / 575 × 320 hiện đúng ảnh mới, `object-fit: cover`, 0 lỗi console.
 - **Figma CHƯA sync**: 2 khung trang hãng TUMI lượt 234 (`1974:171730` mobile · `1974:173090` desktop) còn ảnh banner cũ — chờ user bảo "sync".
 
+### Trang TUMI: bản tiếng Việt viết lại GIỌNG SANG TRỌNG, LỊCH THIỆP (CẢ 2 FILE, 02/12/2026, lần 146)
+- **User**: *"bản tiếng việt của page tumi hãng dịch theo tone giọng sang trọng, lịch thiệp hơn"*. Hiểu = chữ VI do mình viết từ tumi.com: trang **Cá nhân hoá** (`TUMI_PERSONAL`) + **mô tả trang hãng** (`BRAND_PAGES.TUMI.desc`). KHÔNG đụng mô tả SP / thông số (chữ THẬT của DAFC), tên SP, nhãn ngắn. Ghi chú `_notes/TUMI-TRANG-HANG-VA-SAN-PHAM-2026-12-02.md` (mục 10, có bảng cũ → mới).
+- **Làm**: 20 chuỗi VI đổi ở CẢ 2 FILE (42 dòng mỗi tệp = 22 dữ liệu + 20 khoá I18N; giá trị EN giữ nguyên). Luật giọng: "Quý khách" thay "bạn" (tối đa 1–2 lần mỗi đoạn) · "Khám phá …" thay "Xem …" · "tinh tuyển" / "độc quyền trên website" thay "chọn lọc" / "chỉ có trên website" · "Hoa Kỳ" thay "Mỹ" · số ≤ 10 viết chữ ("ba chữ cái", "bốn phông chữ"), số lớn giữ chữ số (21) · bỏ khẩu ngữ ("lên đường", "vô vàn cách phối"). Giữ nguyên sự kiện (3 chữ cái · 21 màu · 4 phông · 8 màu chỉ · bạc / vàng / xám súng). Tiêu đề: "Dấu ấn riêng của Quý khách" · "Chào đón Quý khách đến với không gian cá nhân hoá".
+- **Kiểm** (Chrome trong app): desktop 1440 + mobile 375 — 0 tràn, nhãn liên kết / nút vẫn 1 dòng, mô tả trang hãng vẫn 2 dòng + "Xem thêm"; VI ⇄ EN cả 2 file (31 chuỗi đủ khoá, EN không sót chữ Việt); 0 lỗi console. Sao lưu `_notes/sao-luu/{index,desktop}.html.truoc-tumi-giong-van-sang-trong-2026-12-02`.
+- **Figma CHƯA sync**: 4 khung Cá nhân hoá (lượt 227) + 2 khung trang hãng (lượt 234, ô mô tả) còn chữ CŨ — chờ user bảo "sync". Mô tả SP (PDP) chưa đổi giọng (chữ DAFC gốc).
+
 ## Vấn đề tồn đọng / cần quyết định tiếp
 
 - ~~Ảnh sản phẩm thật từ CDN DAFC bị chặn~~ → **ĐÃ XONG cho mobile (07/08/2026)**: CDN `cdn.dafc.com.vn` truy cập được, đã tải ~80 ảnh thật về `assets/` (`pN-*.jpg`, `x*.jpg`, `b*.jpg`, `g2.jpg`) và thay toàn bộ placeholder trong `index.html`. Desktop.html cũng đã dùng bộ ảnh thật này từ 10/08/2026.
