@@ -3155,6 +3155,9 @@ window.RESP = (function () {
      · ô ưu đãi đang chọn "Sử dụng điểm thưởng" (có ô nhập ngay dưới): đệm DƯỚI hàng radio 12 → 8 (component: 36 = 12 + 16 + 8). Ô không có ô nhập (thành viên) vẫn 12 → 42 như khung 808. */
   #pbhAcc .acc-trigger { height: 60px; }
   #rewardOpts .opt:has(> #pointsInputWrap:not(.hidden)) > button { padding-bottom: 8px; }
+  /* 03/12/2026 (user: "tôi vừa tự cập nhật component nhé, xem qua để sửa trên code lại cái spacing" — component side-panel 641:76692, hai biến thể accordion MỞ: `voucher-expired` 1924:168691 · `voucher-mixed` 1924:168797): khi MỞ, hộp "Bạn có phiếu mua hàng?" có THÊM đệm đáy 12 dưới ô cuối (Figma: `#pbhAcc` đệm đáy 0 → 12, cộng 8 của `box` = 20 từ ô cuối tới viền dưới hộp; đệm trên 8 và cò bấm 60 giữ nguyên).
+     Đặt ở vỏ TRONG (`.acc-inner > div`, vốn `pt-2 pb-2` = 8/8) chứ không ở `#pbhAcc`: lúc ĐÓNG `.acc-body` co `grid-template-rows` về 0fr và `.acc-inner` cắt phần tràn nên đệm co theo — hộp đóng vẫn cao 61 như component. */
+  #pbhAcc .acc-inner > div { padding-bottom: 20px; }
   /* 01/12/2026 (user: "tiến hành match lại đi"; luật 25/11 — Figma gắn ĐÚNG token thì Figma đúng; component side-panel 737:56111): hai chữ của khối tóm tắt GIỎ mobile về đúng token Figma, 0 px bố cục:
      · con số điểm thưởng `1.860` = `foreground` (#0a0a0a) + Medium 500 (style t-label-multiline) — trước kế thừa mực phụ #404040 và vẽ 400 (markup `<b class="font-bold">` là class chết dưới bộ da; bản desktop đã 500 từ 23/09);
      · nhãn "Tạm tính" (và nhãn các dòng không-giảm trong #discountLines) = `muted-foreground` (#727272) — trước mực chính #0a0a0a; bản desktop vốn đã muted. Dòng giảm giá giữ ĐỎ (.text-destructive). */
@@ -3542,6 +3545,19 @@ window.RESP = (function () {
     color: var(--general-destructive);
     line-height: 16px;
   }
+  /* 03/12/2026 — KHỐI LỖI NHIỀU MÃ ở ô phiếu mua hàng, theo khung Figma user sửa tay ("Cart / mobile 375 · voucher · mixed codes"): mỗi mã MỘT dòng "MÃ: lý do",
+     khối lỗi rộng HẾT hàng (ô nhập + nút Áp dụng — nằm đè xuống dưới nút) chứ không bó trong cột ô nhập 253. Trước đó dòng "PBH-2026-001: Phiếu mua hàng đã được áp dụng" bị bẻ
+     thành 2 dòng, dòng phụ rơi sát mép trái. setFieldErr chèn <p> NGAY SAU .field-float (trong cột bọc) nên cột bọc cho `display: contents`: ô nhập / nút / dòng lỗi cùng là con
+     của lưới 2 cột (1fr + nút) — ô nhập + nút ở hàng 1, dòng lỗi chiếm CẢ 2 cột ở hàng 2 (mt-1 = khe 4 như khung). Chỉ bản mobile; desktop.html cột nhập 390 đủ rộng nên không cần. */
+  #pbhAcc .pbh-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  #pbhAcc .pbh-row > div:first-child { display: contents; }
+  #pbhAcc .pbh-row .field-float { grid-column: 1; grid-row: 1; min-width: 0; }
+  #pbhAcc .pbh-row #applyPbh { grid-column: 2; grid-row: 1; }
+  #pbhAcc .pbh-row p[id^="err-"] { grid-column: 1 / -1; grid-row: 2; }
+  /* Mỗi mã MỘT dòng "MÃ: lý do" (pbhErrHtml): mã đứng yên bên trái (tối đa 60 % hàng, mã quá dài thì bẻ giữa chữ), lý do ở cột phải và — nếu quá dài — xuống dòng THẲNG CỘT với nhau. Khe 4 = khung. */
+  #pbhAcc .pbh-err-line { display: flex; gap: 4px; }
+  #pbhAcc .pbh-err-line > :first-child { flex: none; max-width: 60%; overflow-wrap: anywhere; }
+  #pbhAcc .pbh-err-line > :last-child { min-width: 0; }
   /* Rule "#applyPbh nền trắng + viền đen" (khác hẳn 2 nút Áp dụng song song
      #applyCode/#ckApplyCode, và KHÔNG có ở desktop.html) đã GỠ 16/09/2026 — không
      có chú thích lý do, không có bản đối chiếu ở desktop, đứng lẻ một mình nên
@@ -5734,12 +5750,24 @@ window.RESP = (function () {
   .promo-body.promo-peek:not(.open) { max-height: 89px; }
   /* HỘP Ở GIỎ TRÀN VIỀN (27/09/2026, Figma 654:116364): lề 12 cũ là lề của hộp khi còn
      thụt 16 vào trang; nay hộp chạy mép-tới-mép nên đệm ngang về 16 = lề trang, khớp
-     khung: băng 56 (16+24+16) · thân 8/16/16 cao 98 (74 chữ + 24 đệm) · đáy 0/16/8.
+     khung: băng 56 (16+24+16) · thân 8/16/16 cao 98 (74 chữ + 24 đệm) · đáy 8/16/8 cao 34 (03/12/2026: đệm trên 0 → 8, xem rule `.promo-foot` dưới).
      Chỉ bám .promo-bleed (vỏ ở giỏ) — hộp ở PDP là .promo-flat, không đụng. */
   .promo-bleed .promo-head { padding: 16px; }
   .promo-bleed .promo-body { padding: 8px 16px 16px; }
-  .promo-bleed .promo-foot { padding: 0 16px 8px; }
+  /* 03/12/2026 (user: "tôi vừa tự cập nhật component nhé, xem qua để sửa trên code lại cái spacing" — component side-panel 641:76692, biến thể `promo` mobile 641:76691): hàng "Xem tất cả N chương trình" nay là khung `Frame 16` 1983:173212 — đệm 8 trên + 8 dưới quanh dòng chữ 18 = cao 34 (trước chữ nằm thẳng ở đáy hộp, chỉ đệm dưới 8 → 26). Hộp khuyến mãi 180 → 188 (băng 56 + thân 98 + hàng 34) = số đo Figma khung 654:116364 / 775:108159.
+     CHỈ khổ mobile: biến thể desktop `promo` 641:76689 user không đụng (chữ + đệm đáy 8 → 180, desktop.html giữ). Nền gradient của `Frame 16` (kem → trong suốt) đã chuyển sang code ở khối ngay dưới (cũng 03/12/2026). */
+  .promo-bleed .promo-foot { padding: 8px 16px 8px; }
   .promo-bleed .promo-body.promo-peek:not(.open) { max-height: 98px; }
+  /* 03/12/2026 (user: "chuyển phần mờ sang giống figma đi" — component side-panel 641:76692, biến thể `promo` mobile 641:76691, khung `Frame 16` 1983:173212): VỆT MỜ ĐÁY của hộp ở GIỎ mobile dời từ TRONG thân XUỐNG hàng "Xem tất cả" — đúng Figma.
+     Figma: thân `#promoPeek` KHÔNG cắt (clipsContent tắt) nên dòng chữ kế tiếp LỘ xuống hàng nút; hàng nút tô gradient kem — TRONG SUỐT ở đỉnh hàng → KEM ĐẶC từ 10,5 px trở xuống — và vẽ ĐÈ lên phần lộ: chữ mờ dần trong 10,5 px đầu của hàng rồi bị kem che hết.
+     So với bản cũ (cắt cứng thân ở 98 + vệt 40 px nằm TRONG thân, dòng chữ thứ 3 của thân đã mờ): cả 98 px thân nay RÕ NÉT, thấy thêm ~10 px của dòng kế, vệt mờ ngắn hơn (10,5 thay vì 40). BỐ CỤC KHÔNG ĐỔI (thân 98 + hàng nút 34): chỉ đổi cách VẼ.
+     Cách làm: (a) thân `:not(.open)` để `overflow: visible` (chữ tràn xuống) nhưng `clip-path` chỉ chừa thêm đúng bằng bề cao hàng nút phía dưới — nội dung 3 chương trình dài hơn nhiều, không chặn thì tràn ra khối Tóm tắt; dùng `clip-path` chứ không `overflow: hidden` ở `.promo-box` để KHÔNG cắt vòng focus 3px của nút băng / nút hàng; (b) hàng nút `position: relative` — thân cũng `position: relative` và đứng TRƯỚC trong cây nên hàng nút vẽ SAU, nằm TRÊN phần chữ tràn, kèm gradient; `min-height` = đúng bề cao chừa ở (a) để phần chừa không bao giờ lọt ra ngoài hàng; (c) tắt `::after` cũ. Khi `.open` thân quay về `overflow: hidden` mặc định, hết tràn: gradient kem trên nền kem — không thấy gì.
+     Màu theo nền hộp: trắng ở skin gốc, kem `--cu-surface` (245,242,237) ở skin-li như vệt cũ (hex gõ thẳng ở điểm 0 vì cần alpha 0 MÀ giữ kênh màu — xem ghi chú vệt `.promo-peek::after` ở dưới). CHỈ khổ mobile: desktop.html (biến thể `promo` desktop 641:76689 không có hàng gradient) và hộp PDP (`.promo-flat`) KHÔNG đổi. */
+  .promo-bleed { --promo-foot-h: 34px; }
+  .promo-bleed .promo-peek:not(.open) { overflow: visible; clip-path: inset(0 0 calc(-1 * var(--promo-foot-h)) 0); }
+  .promo-bleed .promo-peek::after { display: none; }
+  .promo-bleed .promo-foot { position: relative; min-height: var(--promo-foot-h); background: linear-gradient(to bottom, rgba(255,255,255,0) 0, var(--general-background) 10.5px); }
+  html.skin-mt.skin-li .promo-bleed .promo-foot { background: linear-gradient(to bottom, rgba(245,242,237,0) 0, var(--cu-surface) 10.5px); }
 
   /* ── BIẾN THỂ PHẲNG `.promo-flat` — CHỈ HỘP Ở PDP ─────────────────────────────
      Figma 641:76759 (user tự dựng), lệnh 25/09/2026: *"thêm 1 biến thể promo giống
@@ -14066,7 +14094,11 @@ const HM_HERO_BEAUTY_1 = ['home-{nganh}-hero-01-mobile.jpg', '50% 50%', 'Molton 
    Hãng + tiêu đề là tên riêng nên VI = EN (không khoá I18N). ẢNH: file user gửi 1200×675 (16:9) ⇒ desktop cắt 2:1 (25px trên · 50px dưới) rồi nâng 1800×900; mobile cắt 3:4 quanh chai LE CUIR rồi nâng 2× (1012×1350) — nguồn thấp
    nên mobile hơi mềm; có bản dọc / độ phân giải cao thì thay `home-beauty-hero-v2-02-*.jpg`. Gốc: _notes/onedrive-1014/louboutin-goc.jpg. */
 const HM_HERO_BEAUTY_2 = ['home-beauty-hero-v2-02-mobile.jpg', '50% 50%', 'Christian Louboutin — Rouge Louboutin Silky', 'Nước hoa', 'Brand day', '', 'Christian Louboutin', 'Rouge Louboutin Silky', '', true];
-const hmHeroSlides = () => (hmBeauty() ? [HM_HERO_BEAUTY_1, HM_HERO_BEAUTY_2] : HM_HERO);
+/* 03/12/2026 (lệnh user, kèm 5 ảnh: "ở homepage nữ, update lại như sau: thay hình của hero banner và nội dung" — Text Homepage: TUMI · HOLIDAY EDITION · [SHOP NOW]) — TRANG CHỦ NỮ: tấm 1 = TUMI Holiday Edition
+   (thay Dolce&Gabbana, CHỈ ngành Nữ; Nam giữ nguyên HM_HERO; tấm 2 Versace giữ cho cả hai). ẢNH: ĐÈ đúng file vị trí của bộ Nữ `home-women-hero-02-*` (KV khách giao 2000×1000 · 780×1040; bản cũ ở _notes/imgsize/thay-anh-2026-12-03/anh-cu/) — bộ Nam không đụng.
+   CHỮ vẽ bằng code, đúng khuôn 2 tấm chiến dịch kia: hãng (logo TUMI chuyển trắng bởi .hm-hero-logo, bấm ra trang hãng) · tiêu đề giữ nguyên HOA như user gõ · nút 'Shop now' (viết hoa chữ đầu theo luật không-UPPERCASE, như tấm Versace). Chữ chiến dịch ⇒ không dịch (data-i18n-skip, VI = EN). */
+const HM_HERO_WOMEN_1 = ['home-{nganh}-hero-02-mobile.jpg', '50% 50%', 'TUMI — Holiday Edition', 'Túi xách', 'Brand day', '', 'TUMI', 'HOLIDAY EDITION', 'Shop now'];
+const hmHeroSlides = () => (hmBeauty() ? [HM_HERO_BEAUTY_1, HM_HERO_BEAUTY_2] : (hmNganh() === 'women' ? [HM_HERO_WOMEN_1, ...HM_HERO.slice(1)] : HM_HERO));
 
 /* NHAN NUT TREN HERO (08/09/2026, lenh user: *"o banner desktop va mobile hay cho title kem
    CTA 'discover now' tren banner nhe tuong tu hinh dinh kem"*, kem anh MR PORTER).
@@ -14431,7 +14463,15 @@ const HM_SPOT_BRANDS = ['Balmain', 'Versace'];
 /* 30/09/2026: Làm đẹp có brand highlight riêng — Molton Brown (tâm điểm) · Dolce&Gabbana · Montblanc (2 ô nhỏ),
    theo thứ tự ảnh khách giao 01/02/03. Câu mô tả Ferragamo không dùng cho beauty (không bịa mô tả hãng) -> ẩn. */
 const hmBeauty = () => hmNganh() === 'beauty';
-const hmMaisonName = () => (hmBeauty() ? 'Molton Brown' : HM_MAISON_DEFAULT);
+/* 03/12/2026 (lệnh user, kèm ảnh có gạch chéo: "thay hình vào 3 vị trí là hero banner, brand, collection ở homepage nữ"): khối "Thương hiệu nổi bật" của trang chủ NỮ = TUMI (Nam vẫn Ferragamo, Làm đẹp vẫn Molton Brown).
+   Chữ lấy NGUYÊN từ doc user: nhãn nhỏ 'Collection' · tên 'TUMI' · câu 'The Holidays are here. Next stop? Fresh snowfall, cozy textures, and gifts from TUMI.' · nút 'Mua ngay' / 'Shop now' (giữ).
+   User chỉ đưa bản EN ⇒ VI do mình viết, EN đi qua I18N đúng từng ký tự user gõ; nhãn nhỏ dùng khoá có sẵn 'Bộ sưu tập' → 'Collection'. Ảnh ô lớn: `home-women-spotlight.webp` (1080×1240, ảnh khách giao) — bộ Nam không đụng.
+   Đích bấm (ảnh · nút · 'Xem tất cả') đi theo hmMaisonName() ⇒ nay ra trang hãng TUMI (có 32 SP), hết cảnh PLP rỗng của Ferragamo ở ngành Nữ. */
+const HM_MAISON_WOMEN = 'TUMI';
+const HM_SPOT_EYEBROW_WOMEN = 'Bộ sưu tập';
+const HM_SPOT_HEADLINE_WOMEN = 'Mùa lễ hội đã đến. Điểm đến tiếp theo? Tuyết đầu mùa, chất liệu ấm áp và quà tặng từ TUMI.';
+const hmWomen = () => hmNganh() === 'women';
+const hmMaisonName = () => (hmBeauty() ? 'Molton Brown' : hmWomen() ? HM_MAISON_WOMEN : HM_MAISON_DEFAULT);
 const hmSpotBrandList = () => (hmBeauty() ? ['Dolce&Gabbana', 'Montblanc'] : HM_SPOT_BRANDS);
 
 /* ĐÃ GỠ 09/09/2026 — `HM_SPOT_BRANDS_NU` (roster riêng của bản Nữ, "3 ô chung một hàng",
@@ -14588,12 +14628,12 @@ function hmMaison() {
         <span class="hm-spot-veil" aria-hidden="true"></span>
         <div class="hm-spot-copy">
           <div class="flex flex-col gap-2">
-            <p class="t-single text-primary-foreground">${HM_SPOT_EYEBROW}</p>
+            <p class="t-single text-primary-foreground">${hmWomen() ? HM_SPOT_EYEBROW_WOMEN : HM_SPOT_EYEBROW}</p>
             <!-- Tên hãng LUÔN bằng chữ từ 15/09/2026 (nhánh img h-[26px] w-[149px] đã gỡ) —
                  xem ghi chú ở ô thương hiệu nhỏ, hmSpotBrands. -->
             <p class="hm-brand-text text-primary-foreground">${B.name}</p>
           </div>
-          ${hmBeauty() ? '' : `<p class="t-lead text-primary-foreground">${HM_SPOT_HEADLINE}</p>`}
+          ${hmBeauty() ? '' : `<p class="t-lead text-primary-foreground">${hmWomen() ? HM_SPOT_HEADLINE_WOMEN : HM_SPOT_HEADLINE}</p>`}
           ${HM_MAISON_COPY ? `<p class="t-multiline text-primary-foreground">${HM_MAISON_COPY}</p>` : ''}
           <button data-hm-brand="${hmMaisonName()}" class="t-lead h-12 px-8 w-fit border border-border bg-background text-foreground btn-o btn-oi press">Mua ngay</button>
         </div>
@@ -16223,7 +16263,9 @@ function pbhCheck(raw) {
 }
 function pbhErrHtml(bad, total) {
   if (total === 1) return bad[0][1];
-  return bad.map(([c, m]) => '<span class="block">' + vatEsc(c) + ': <span>' + m + '</span></span>').join('');
+  /* 03/12/2026 (khung Figma "mixed codes" user sửa tay): mỗi mã MỘT dòng "MÃ: lý do" — mã đứng bên trái (chiếm tối đa 60 % hàng, mã quá dài thì bẻ), lý do ở cột phải;
+     dòng quá dài thì lý do xuống dòng THẲNG CỘT với nhau (không rơi về mép trái như khi viết liền một mạch). Khe mã ↔ lý do 4 = khung (gap-1). */
+  return bad.map(([c, m]) => '<span class="pbh-err-line"><span>' + vatEsc(c) + ':</span> <span>' + m + '</span></span>').join('');
 }
 
 /* Các dòng Tạm tính / giảm giá trong summary — sinh động theo state (đăng nhập,
@@ -16549,7 +16591,7 @@ function discountPanel() {
         <div class="acc-body"><div class="acc-inner">
           <div class="flex flex-col gap-2 pt-2 pb-2">
             <p class="t-single text-secondary-foreground">Bạn có thể dùng nhiều mã và cách nhau bằng dấu phẩy ","</p>
-            <div class="flex items-start">
+            <div class="pbh-row flex items-start">
               <div class="flex-1 min-w-0 flex flex-col"><div class="field-float">
                 <input id="pbh" placeholder=" " class="t-multiline bg-background border rounded-xs px-2 text-foreground outline-none focus:border-primary transition-colors">
                 <label for="pbh" class="text-muted-foreground">DAFC Phiếu mua hàng</label>
@@ -17075,7 +17117,7 @@ function screenCART() {
 /* ═══════════════════════════════════════════════════════════════════════
    KHUNG XƯƠNG TRANG GIỎ (15/10/2026, lệnh user "làm luôn cho trang cart nhé") — cùng cơ chế "Mạng yếu" của khung xương PLP (xem KHUNG XƯƠNG PLP · netMode · go()).
    · screenCartSkeleton — CẢ TRANG giỏ xương: đầu trang (navBar) và chân trang (USP + footer) là THẬT; phần giữa là ô xám đúng bố cục thật (đo 375):
-     tiêu đề 56 · hàng Chọn tất cả 35 · 3 dòng sản phẩm 165 + 166 + 166 · hộp khuyến mãi 180 (băng 56 · thân 98 · nút 26) · khe 16 · panel Tóm tắt 402 (băng 56 + thân 346; số 21/10/2026 theo component side-panel, trước đó đệm đáy 12 + panel 392).
+     tiêu đề 56 · hàng Chọn tất cả 35 · 3 dòng sản phẩm 165 + 166 + 166 · hộp khuyến mãi 188 (băng 56 · thân 98 · nút 34; 03/12/2026 nút 26 → 34 theo component side-panel) · khe 16 · panel Tóm tắt 402 (băng 56 + thân 346; số 21/10/2026 theo component side-panel, trước đó đệm đáy 12 + panel 392).
      Số dòng cố định 3: giỏ thật dài ngắn tuỳ giỏ mà lúc mạng yếu chưa biết. Bản KHÁCH VÃNG LAI — khối DAFC Rewards (chỉ khi đã đăng nhập) và quà theo đơn / theo sản phẩm CHƯA có xương.
    · go('cart') dựng nó TRƯỚC khi netWeak() (xem go + cartSkelThenReal), NET_WEAK_FIRST ms sau đổ giỏ thật vào CHÍNH phần tử màn. Đi LÙI (Back) không qua khung xương.
    · Khung xương KHÔNG mang id / class của giỏ thật (#cartList · .cart-row · #cartCode …): refreshCartAll / rerenderCart nhận ra "đây là màn giỏ" bằng #cartList — có id đó là chúng ghi đè lên khung xương.
@@ -17118,7 +17160,7 @@ function screenCartSkeleton() {
     <!-- 3 dòng sản phẩm: 165 + 166 + 166 (kẻ mảnh từ dòng 2) -->
     <div aria-hidden="true">${cartSkelRow().repeat(3)}</div>
 
-    <!-- hộp khuyến mãi: vỏ .promo-bleed + ba tầng .promo-head / .promo-body / .promo-foot CỦA HỘP THẬT nên băng 56 · thân · nút 26 và màu kem do CSS cũ cấp;
+    <!-- hộp khuyến mãi: vỏ .promo-bleed + ba tầng .promo-head / .promo-body / .promo-foot CỦA HỘP THẬT nên băng 56 · thân · nút 34 và màu kem do CSS cũ cấp;
          khe 16 phía trên (danh sách → hộp), 16 phía dưới (hộp → panel); 21/10/2026: bỏ đệm đáy 12 — giỏ thật nay cũng chỉ còn khe 16 (component side-panel) -->
     <div class="promo-bleed skel-on" style="margin:16px 0" aria-hidden="true">
       <div class="promo-box flex flex-col">
@@ -23478,6 +23520,7 @@ const I18N = {
   'Mảnh ghép không thể thiếu cho mọi tủ đồ.':'The style staple that belongs in every wardrobe',
   'Xem tuyển chọn':'Shop the edit',
   'Dáng hình kiến trúc, da thuộc tinh tế và khoá Gancini biểu tượng — kết tinh nghề thủ công Ý':'An architectural silhouette, refined leather, and iconic Gancini closure embody Italian craftsmanship',
+  'Mùa lễ hội đã đến. Điểm đến tiếp theo? Tuyết đầu mùa, chất liệu ấm áp và quà tặng từ TUMI.':'The Holidays are here. Next stop? Fresh snowfall, cozy textures, and gifts from TUMI.',
   'Khơi nguồn cảm hứng':'Get inspired',
   'Bộ sưu tập AW26':'The AW26 collection', 'Bộ sưu tập denim MCM':'The MCM denim collection',
   'Broken Jewels — hoạ tiết đặc trưng của Versace':'Broken Jewels — the Versace signature print',
