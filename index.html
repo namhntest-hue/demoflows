@@ -3445,11 +3445,15 @@ window.RESP = (function () {
      cặp không tách rời §1.1) — bỏ cách cũ "để blanket lo 400".
 
      Bắt nhãn nhóm bằng CẤU TRÚC, không bằng danh sách chuỗi:
-       · `div:not(:has(img)) > p.font-medium` — cột nào chứa LOGO là khối thương
+       · `div:not(:has(> img)) > p.font-medium` — cột nào có LOGO làm CON TRỰC TIẾP là khối thương
          hiệu, và `p` trong đó ("DAFC - A subsidiary of IPPG") là dòng mô tả công
          ty chứ không phải nhãn nhóm -> loại đúng nó ở cả 2 khổ. Ở desktop đây là
          cách DUY NHẤT phân biệt được: cả 4 cột đều là `p` + `div.flex-col` theo
          sau, chỉ khác ở chỗ có logo hay không.
+         *(04/12/2026, logo thật ở footer: trước đây là `:has(img)`. Cột Theo dõi / Thanh toán nay cũng
+         chứa `img` — logo mạng xã hội và cổng thanh toán, nằm sâu hơn một cấp trong `a` / `span` — nên
+         `:has(img)` sẽ loại luôn 3 nhãn của cột đó khỏi rule này. Đổi sang `:has(> img)`: chỉ ảnh là CON
+         TRỰC TIẾP mới là logo thương hiệu. Độ đặc hiệu không đổi.)*
        · `:not(.text-\[18px\])` — bỏ tiêu đề newsletter "Cập nhật thông tin mới
          nhất từ DAFC"; nó là tiêu đề khối, không phải nhãn danh sách.
          *(26/08: mobile đã BỎ khối newsletter nên nhánh này không còn trúng gì ở
@@ -3468,7 +3472,7 @@ window.RESP = (function () {
      KHÔNG đụng vách accordion footer: bộ da đang để `#dfdfdf` (chốt 18/08 "nội
      dung nhẹ nhàng hơn"). Hệ gạch `#ececec` chỉ nhạt hơn nền `#f2f2f2` đúng 6/255
      nên đưa về đó là mất luôn vạch. */
-  html.skin-mt .bg-secondary.mt-4 div:not(:has(img)) > p.font-medium:not(.text-\[18px\]),
+  html.skin-mt .bg-secondary.mt-4 div:not(:has(> img)) > p.font-medium:not(.text-\[18px\]),
   html.skin-mt .bg-secondary.mt-4 .acc-trigger > span:first-child {
     text-transform: uppercase;
     font-size: 12px; line-height: 16px;
@@ -9009,13 +9013,16 @@ function footer() {
     <div class="flex flex-col gap-4 py-5 px-2 reveal">
       <p class="t-multiline font-medium text-foreground">Theo dõi chúng tôi</p>
       <div class="flex gap-2">
-        <a class="press">${I.fb}</a><a class="press">${I.ig}</a><a class="press">${I.zalo}</a>
+        ${[['facebook','Facebook'],['instagram','Instagram'],['zalo','Zalo']].map(([f, n]) => `<a class="press"><img src="${A}logo-social-${f}.svg" alt="${n}" class="block w-6 h-6"></a>`).join('')}
       </div>
       <p class="t-multiline font-medium text-foreground">Chấp nhận thanh toán</p>
-      <!-- Site thật render 1 ảnh gộp (payment_2.png), không có tên từng cổng ->
-           giữ bộ badge chữ sẵn có làm đại diện. -->
+      <!-- Logo THẬT (Figma lượt 241, 04/12/2026), thay glyph mạng xã hội + 5 chip chữ VISA / MASTER / JCB / AMEX / MOMO.
+           Mạng xã hội = social-icon 24x24, khe 8. Thanh toán = payment-brand: ô 38x24 nền background + viền border, logo canh giữa
+           theo cỡ riêng (Visa 30x9,74 · Mastercard 25,89x16 · JCB 23,33x18 · Amex 18x17,96 · MoMo 18x18), khe gap-1.5. TIKINOW giữ chip chữ.
+           Tệp assets/logo-social-* · assets/logo-payment-* (nguồn Wikimedia Commons, nhãn hiệu của chủ sở hữu — chỉ mô phỏng cho bản demo);
+           tên có chữ logo để công tắc Ảnh lỗi bỏ qua như logo DAFC. Cột này có img nên rule nhãn footer phải dùng has(> img) — xem khối 6d. -->
       <div class="flex gap-1.5 flex-wrap">
-        ${['VISA','MASTER','JCB','AMEX','MOMO'].map(t => `<span class="t-micro h-6 px-2 rounded-[3px] bg-background border border-border flex items-center font-bold tracking-wide text-mid-alt">${t}</span>`).join('')}
+        ${[['visa','svg','Visa',30,9.74],['mastercard','svg','Mastercard',25.89,16],['jcb','svg','JCB',23.33,18],['amex','svg','American Express',18,17.96],['momo','png','MoMo',18,18]].map(([f, ext, n, w, h]) => `<span class="h-6 rounded-[3px] bg-background border border-border flex items-center justify-center shrink-0" style="width:38px"><img src="${A}logo-payment-${f}.${ext}" alt="${n}" class="block" style="width:${w}px;height:${h}px"></span>`).join('')}
       </div>
       <p class="t-multiline font-medium text-foreground">Đối tác vận chuyển</p>
       <span class="t-micro h-7 w-fit px-2.5 rounded-[3px] bg-background border border-border flex items-center font-bold tracking-wide text-mid-alt">TIKINOW</span>
