@@ -12140,7 +12140,31 @@ const DK_QUICK_BEAUTY = [
   ['Kem dưỡng tay', 'Kem dưỡng tay', ['Làm đẹp', 'Chăm sóc tay']],
   ['Nước rửa tay',  'Nước rửa tay',  ['Làm đẹp', 'Chăm sóc tay']],
 ];
-const DK_QUICK_FASHION = ['Túi', 'Áo quần', 'Giày', 'Phụ kiện', 'Trang sức', 'Đồ thể thao', 'Gia dụng'];
+/* 10/12/2026 (user: "cái quick filter ở listing đang chưa thực tế, nhiều cái không có loại đó mà vẫn hiện"): hàng chip THỜI TRANG không còn 7 chip cố định.
+   · MỖI chip = [nhãn hiện ra, nhãn danh mục CẤP 1 của cây lọc (FILTER_CATS)] — Túi → 'Túi xách', Áo quần → 'Quần áo', Giày → 'Giày dép'. 'Đồ thể thao' và 'Gia dụng' BỎ HẲN: không có
+     danh mục nào trong cây lọc và không có sản phẩm nào của catalog (toàn catalog thời trang chỉ có 5 nhóm cấp 1) — cùng lúc bỏ khỏi khung xương (plpSkelDkBar) và I18N giữ nguyên.
+   · dkQuickFashion() = chip nào mà danh sách ĐANG XEM (plpProducts(), CHƯA áp bộ lọc — chip không được tự biến mất vì chính nó) có ≥ 1 sản phẩm thuộc nhóm đó, và chỉ hiện khi còn ≥ 2 chip
+     (một chip duy nhất = lọc không lọc gì: Zimmermann toàn Quần áo ⇒ không hàng chip). Ví dụ: TUMI = Túi · Phụ kiện; Chloé = cả 5; Zimmermann = không có.
+   · TRANG HÃNG: chip LÀ BỘ LỌC THẬT trong hãng (`data-qf-cat` → plpFilters, chọn MỘT nhóm cấp 1 một lúc, bấm lại để bỏ) — trước đó chip dẫn sang PLP danh mục chung (tiêu đề chỉ là nhãn,
+     không lọc gì) nên bấm "Túi" ở trang Chloé ra cả catalog. Chip sáng = nhãn đó đang trong plpFilters (cũng đúng khi khách tick từ panel Bộ lọc: paintQuickChips gọi từ refreshActiveFilters).
+   · PLP danh mục / tìm kiếm GIỮ hành vi cũ (chip dẫn sang danh mục theo nhãn). PLP LÀM ĐẸP không đổi (DK_QUICK_BEAUTY do user chốt 19/10). Mobile KHÔNG có hàng chip thời trang nên không đụng. */
+const DK_QUICK_FASHION = [['Túi', 'Túi xách'], ['Áo quần', 'Quần áo'], ['Giày', 'Giày dép'], ['Phụ kiện', 'Phụ kiện'], ['Trang sức', 'Trang sức']];
+const DK_QUICK_FASHION_W = { 'Túi': 18, 'Áo quần': 51, 'Giày': 27, 'Phụ kiện': 53, 'Trang sức': 61 };   // bề rộng CHỮ ở 1440 — dùng cho khung xương
+function dkQuickFashion() {
+  const have = new Set();
+  plpProducts().forEach(({ p }) => (p.cat || []).forEach(c => have.add(c)));
+  const chips = DK_QUICK_FASHION.filter(([, cat]) => have.has(cat));
+  return chips.length >= 2 ? chips : [];
+}
+/* Sáng / tắt chip lọc-trong-hãng theo plpFilters — gọi khi vẽ (dkFilterBar tự đặt đúng) và mỗi lần bộ lọc đổi (refreshActiveFilters). */
+function paintQuickChips(scope) {
+  (scope || document).querySelectorAll('[data-qf-cat]').forEach(x => {
+    const on = plpFilters.includes(x.dataset.qfCat);
+    x.classList.toggle('text-foreground', on);
+    x.classList.toggle('text-muted-foreground', !on);
+    x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 /* ── Filter/sort bar desktop — component "plp" (2903:44976 / 2903:45194, 1440×80):
    [Bộ lọc (n) outline h-48 + chip ghost h-48] · [density 4/3 cột | nhãn sắp xếp]
    · nút Bộ lọc kèm số bộ lọc đang áp dụng (Figma: "Bộ lọc (2)")
@@ -12150,8 +12174,15 @@ const DK_QUICK_FASHION = ['Túi', 'Áo quần', 'Giày', 'Phụ kiện', 'Trang 
    · icon mật độ 20px, cái không chọn để opacity .5 (State Disabled)
    · nhãn nút sắp xếp = giá trị đang chọn (Figma: "Giá : Tăng dần") ── */
 function dkFilterBar(count) {
-  const chips = isBeautyPlp() ? DK_QUICK_BEAUTY : DK_QUICK_FASHION.map(c => [c, c, []]);   // 19/10/2026: PLP Làm đẹp có bộ quick filter riêng (DK_QUICK_BEAUTY)
+  const QCLS = 't-single h-9 px-3 shrink-0 rounded-xs flex items-center font-medium ghost-hover press ';
+  const QON = 'text-foreground', QOFF = 'text-muted-foreground';
   const activeChip = plpMode.type === 'category' ? (plpMode.title || '') : '';
+  /* 19/10/2026: PLP Làm đẹp có bộ quick filter riêng (DK_QUICK_BEAUTY). 10/12/2026: thời trang = dkQuickFashion() (chip theo hàng thật); trang hãng = lọc trong hãng (data-qf-cat). */
+  const quickHtml = isBeautyPlp()
+    ? DK_QUICK_BEAUTY.map(([label, title, crumbs]) => `<button ${dkCatAttrs(title, crumbs)} class="${QCLS}${title === activeChip ? QON : QOFF}">${label}</button>`).join('')
+    : dkQuickFashion().map(([label, cat]) => plpMode.type === 'brand'
+        ? `<button type="button" data-qf-cat="${cat}" aria-pressed="${plpFilters.includes(cat)}" class="${QCLS}${plpFilters.includes(cat) ? QON : QOFF}">${label}</button>`
+        : `<button ${dkCatAttrs(label, [])} class="${QCLS}${label === activeChip ? QON : QOFF}">${label}</button>`).join('');
   const sortLabel  = plpSort === 'relevance' ? 'Sắp xếp' : (SORT_OPTIONS.find(([id]) => id === plpSort) || [, 'Sắp xếp'])[1];
   return `
   <div id="plpFilterAnchor" class="filterbar glass-95 sticky top-[112px] z-40 backdrop-blur-[7.5px]">
@@ -12177,7 +12208,7 @@ function dkFilterBar(count) {
              template literal của filterBar(), backtick sẽ cắt đứt chuỗi.) -->
         <button data-sheet="filter" class="t-multiline h-9 px-3 shrink-0 rounded-xs border border-primary bg-background flex items-center gap-2 text-foreground btn-o press">${I.sliders} <span id="filterBtnLabel">Bộ lọc${plpFilters.length ? ` (${plpFilters.length})` : ''}</span></button>
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          ${chips.map(([label, title, crumbs]) => `<button ${dkCatAttrs(title, crumbs)} class="t-single h-9 px-3 shrink-0 rounded-xs flex items-center font-medium ghost-hover press ${title === activeChip ? 'text-foreground' : 'text-muted-foreground'}">${label}</button>`).join('')}
+          ${quickHtml}
         </div>
       </div>
       <div class="flex items-center shrink-0">
@@ -12231,7 +12262,7 @@ function dkActiveFilters() {
   <div id="plpActiveFilters" class="max-w-[1440px] mx-auto px-6 py-4 flex items-center gap-2.5 flex-nowrap overflow-x-auto no-scrollbar drag-x">
     ${nhãn.map(f => `
       <button class="t-multiline af-chip h-9 px-3 shrink-0 whitespace-nowrap rounded-xs bg-secondary flex items-center gap-2 font-medium text-secondary-foreground btn-s press [&_svg]:w-6 [&_svg]:h-6" data-af="${f}">
-        <span>${f}</span>${I.close}
+        <span${BRAND_LINES.includes(f) ? ' data-i18n-skip' : ''}>${f}</span>${I.close}
       </button>`).join('')}
     ${giá ? `
       <button class="t-multiline af-chip h-9 px-3 shrink-0 whitespace-nowrap rounded-xs bg-secondary flex items-center gap-2 font-medium text-secondary-foreground btn-s press [&_svg]:w-6 [&_svg]:h-6" data-afprice="1">
@@ -12371,12 +12402,12 @@ const plpSkelDkCrumb = ws => `
         ${skelLn(16, ws.map(w => skelBar(w + 'px')).join(''), 16)}
       </div>`;
 const plpSkelDkBar = () => `
-      <!-- thanh lọc: pt-2 pb-4 pl-6 pr-4 + hàng 36 = 60 như dkFilterBar (không dính, không bấm); bề rộng CHỮ của 7 chip nhanh đo ở 1440: 18 · 51 · 27 · 53 · 61 · 71 · 55, chip = chữ + đệm ngang 12 × 2, cao 36 -->
+      <!-- thanh lọc: pt-2 pb-4 pl-6 pr-4 + hàng 36 = 60 như dkFilterBar (không dính, không bấm); bề rộng CHỮ của chip nhanh đo ở 1440: 18 · 51 · 27 · 53 · 61 (Túi · Áo quần · Giày · Phụ kiện · Trang sức; 10/12/2026 bỏ Đồ thể thao 71 · Gia dụng 55 và theo ĐÚNG số chip thật của danh sách — dkQuickFashion; PLP Làm đẹp giữ bộ 7 cũ), chip = chữ + đệm ngang 12 × 2, cao 36 -->
       <div class="pt-2 pb-4 pl-6 pr-4 flex items-center justify-between gap-4" aria-hidden="true">
         <div class="flex items-center gap-2 min-w-0">
           <div class="skel shrink-0" style="width:98px;height:36px"></div>
           <div class="flex items-center gap-2">
-            ${[18, 51, 27, 53, 61, 71, 55].map(w => `<div class="flex items-center px-3 shrink-0" style="height:36px">${skelBar(w + 'px')}</div>`).join('')}
+            ${(isBeautyPlp() ? [18, 51, 27, 53, 61, 71, 55] : dkQuickFashion().map(([l]) => DK_QUICK_FASHION_W[l])).map(w => `<div class="flex items-center px-3 shrink-0" style="height:36px">${skelBar(w + 'px')}</div>`).join('')}
           </div>
         </div>
         <div class="flex items-center shrink-0">
@@ -12611,7 +12642,7 @@ function brandCatStrip(cats) {
                       <img src="${A}${c.img}" alt="${c.label}" class="w-full h-full object-cover lazy transition-transform duration-500 group-hover:scale-[1.04]">
                     </div>
                     <div class="flex flex-col gap-0.5 p-1 h-8 justify-center">
-                      <p class="t-single font-medium text-foreground truncate">${c.label}</p>
+                      <p class="t-single font-medium text-foreground truncate"${c.f ? ' data-i18n-skip' : ''}>${c.label}</p>
                     </div>
                   </button>`).join('')}
               </div>
@@ -22434,6 +22465,20 @@ document.addEventListener('click', e => {
   if (!e.target.closest('[data-plp-home]')) return;
   go('home');
 });
+/* 10/12/2026 — chip quick filter ở TRANG HÃNG: chọn MỘT nhóm cấp 1 (Túi xách · Quần áo …) trong hãng, bấm lại để bỏ; các nhãn lọc KHÁC (màu, size, giá…) giữ nguyên. Vẽ lại lưới + hàng chip đang áp
+   đúng như khi khách tick trong panel; uỷ quyền vì hàng chip được dựng lại cùng cả màn. */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-qf-cat]');
+  if (!b) return;
+  const cat = b.dataset.qfCat;
+  const own = DK_QUICK_FASHION.map(c => c[1]);
+  const had = plpFilters.includes(cat);
+  plpFilters = plpFilters.filter(l => !own.includes(l));
+  if (!had) plpFilters.push(cat);
+  refreshActiveFilters(document);
+  renderPlpGrid(document, { skeleton: true });
+  if (window.syncFilterToDom) syncFilterToDom();
+});
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-clear-filters]')) return;
   plpFilters = [];
@@ -25911,6 +25956,7 @@ function refreshActiveFilters(root) {
   /* Đếm theo nhãn ĐANG BÀY: tick "Quần áo" là 1 điều kiện, không phải 49. */
   const soLoc = plpCatTop(plpFilters).length;
   if (label) { label.textContent = soLoc ? `Bộ lọc (${soLoc})` : 'Bộ lọc'; localizeNew(label); }
+  paintQuickChips(scope);   // 10/12/2026: chip lọc-trong-hãng sáng đúng theo plpFilters dù khách tick từ panel
   const old = scope.querySelector('#plpActiveFilters');
   const bar = scope.querySelector('#plpFilterAnchor');
   const html = dkActiveFilters();

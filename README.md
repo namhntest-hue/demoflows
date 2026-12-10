@@ -6487,6 +6487,16 @@ Lệnh user (kèm ảnh dòng giỏ hàng đặt trước ghi đỏ "Không kh�
 - **Figma CHƯA** (chờ "sync"). Không tạo `/chloe` (brief không nhắc).
 - **Hoàn tác**: chép đè `desktop.html` / `index.html` / `README.md` từ `_notes/sao-luu/*.truoc-trang-hang-chloe-2026-12-10`.
 
+### Quick filter PLP desktop THỰC TẾ — chip chỉ hiện khi có hàng; trang hãng bấm chip = lọc trong hãng (10/12/2026, lần 194 — CHỈ `desktop.html`; tile hãng giữ nhãn EN ở CẢ 2 FILE)
+- **User**: *"cái quick filter ở listing đang chưa thực tế á, nhiều cái không có loại đó mà vẫn hiện"* (ngay sau trang Chloé). Hàng chip thời trang cố định 7 chip (Túi · Áo quần · Giày · Phụ kiện · Trang sức · Đồ thể thao · Gia dụng) cho MỌI hãng — Chloé không có "Đồ thể thao / Gia dụng", TUMI chỉ có Túi + Phụ kiện, Zimmermann chỉ quần áo. Catalog thời trang thật chỉ có 5 nhóm cấp 1 (Túi xách · Quần áo · Giày dép · Phụ kiện · Trang sức).
+- **Làm — `desktop.html`**: `DK_QUICK_FASHION` = 5 cặp `[nhãn chip, nhãn danh mục cấp 1]` (BỎ Đồ thể thao + Gia dụng); `dkQuickFashion()` giữ chip nào mà danh sách đang xem (`plpProducts()`, chưa áp bộ lọc) có ≥ 1 sản phẩm thuộc nhóm đó, và chỉ hiện khi còn ≥ 2 chip (Zimmermann ⇒ không hàng chip). Kết quả: Chloé 5 chip · Versace / D&G 4 (Túi · Áo quần · Giày · Phụ kiện) · TUMI 2 · Zimmermann 0; PLP danh mục chung 5.
+- **Trang hãng — chip là BỘ LỌC THẬT trong hãng** (`data-qf-cat` → `plpFilters`, chọn MỘT nhóm cấp 1 một lúc, bấm lại để bỏ, nhãn lọc khác giữ nguyên): trước đó chip dẫn sang PLP danh mục chung (tiêu đề chỉ là nhãn, không lọc gì) nên bấm "Túi" ở trang Chloé ra cả catalog. Chloé: Giày 3 · Túi 11 · Trang sức 1 SP. Chip sáng theo `plpFilters` kể cả khi khách tick từ panel (`paintQuickChips` gọi trong `refreshActiveFilters`). Khung xương `plpSkelDkBar` theo đúng số chip thật (PLP Làm đẹp giữ bộ cũ). PLP danh mục / tìm kiếm GIỮ hành vi cũ (chip dẫn sang danh mục theo nhãn).
+- **Bug kèm theo (do trang Chloé, đã sửa — CẢ 2 FILE)**: đổi EN→VI làm ô **Woody → "Hương gỗ"** và **Jewelry → "Trang sức"** (`I18N_REV` đã có 2 khoá đó từ nước hoa / danh mục) ⇒ nhãn ô shortcut có `f` (tên bộ sưu tập: TUMI + Chloé) gắn `data-i18n-skip` ở `brandCatStrip`; chip "đang lọc" của nhãn `BRAND_LINES` (desktop) cũng gắn. Nhãn tile của hãng khác (VI) vẫn dịch bình thường.
+- **KHÔNG đổi**: bộ chip Làm đẹp (user chốt 19/10; "Sữa dưỡng thể" vẫn không có SP mẫu — hỏi nếu muốn ẩn), mobile (PLP thời trang mobile không có hàng chip).
+- **Kiểm** (Chrome pane, 1440 + 375): chip từng hãng · bấm Giày / Túi / Trang sức / bấm lại · tick từ panel làm chip sáng · EN (Bags · Clothing · Shoes …) · EN→VI tile + chip giữ "Woody / Jewelry" · khung xương 5 / 2 / 0 / 7 · 0 lỗi console · `node --check` OK.
+- **Figma CHƯA** — filter-bar của PLP trong Figma là instance 7 ô `quick-filter` cố định; cần sync nếu muốn khớp.
+- **Hoàn tác**: chép đè `_notes/sao-luu/desktop.html.truoc-quick-filter-thuc-te-2026-12-10` (+ `index.html.truoc-tile-hang-giu-nhan-en-2026-12-10` cho tile mobile).
+
 ## Vấn đề tồn đọng / cần quyết định tiếp
 
 - ~~Ảnh sản phẩm thật từ CDN DAFC bị chặn~~ → **ĐÃ XONG cho mobile (07/08/2026)**: CDN `cdn.dafc.com.vn` truy cập được, đã tải ~80 ảnh thật về `assets/` (`pN-*.jpg`, `x*.jpg`, `b*.jpg`, `g2.jpg`) và thay toàn bộ placeholder trong `index.html`. Desktop.html cũng đã dùng bộ ảnh thật này từ 10/08/2026.
