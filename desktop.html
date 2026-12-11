@@ -1506,6 +1506,16 @@ window.RESP = (function () {
   /* Chữ nổi trên chữ chìm .tier-wm (phần tử absolute vẽ đè phần tử tĩnh đứng trước nó). */
   .ph-card > :not(.tier-wm) { position: relative; }
   .ph-exp { color: var(--tl); }
+  /* 10/12/2026 (user vẽ lại khối "Điểm tích luỹ" trong Figma — desktop `box` 1219:153176 / 1435:137788 (lượt 273), mobile Frame 103 `2128:37069` + Frame 102 `2123:271964`): thẻ điểm + băng quy đổi nay là MỘT KHỐI liền —
+     hộp bọc `.ph-block` nền kem (copper-surface), khe 0 giữa thẻ và băng (trước: gap-2, mỗi mảnh một nền). Hộp cao 206 = thẻ 142 + băng 64 (mobile 126 + 80); góc hộp VUÔNG như Figma — 2 góc TRÊN của thẻ (bo 8) vì thế lộ nền kem phía sau.
+     Khe hộp ↔ danh sách giữ gap-6 (24) của cột cha — đúng Figma desktop (hộp 206 → danh sách y230).
+     Thẻ trong khối KHÔNG đổ bóng / không viền trong (Figma không vẽ effect hay stroke ở thẻ điểm): bóng 0 18px 40px của .tier-card sẽ rơi đè lên băng kem ngay dưới thẻ.
+     Chữ thẻ Gold = `pampas/950` #2e211c (Figma gắn biến này cho cả 26 chữ thẻ điểm, lượt 274) thay vì --tl / --ts của bộ mặt Gold — CHỈ thẻ Tóm tắt (.ph-card); thẻ hạng ở tab Hạng thành viên giữ nguyên.
+     Chữ chìm "GOLD" 7 % ẩn ở thẻ này: ở Figma cả 8 khung Lịch sử điểm (mobile ×4 · desktop ×4) đều không hiện chữ chìm (desktop còn lớp chữ nhưng fill ẩn, mobile không có lớp). Muốn trả lại: xoá luật `.ph-card .tier-wm` ngay dưới.
+     Chỉ `.ph-card` — chữ chìm ở thẻ hạng (tab Hạng thành viên) giữ nguyên. */
+  .ph-card { box-shadow: none; }
+  .ph-card .tier-wm { display: none; }
+  .tier-face-gold.ph-card { --tl: #2e211c; --ts: #2e211c; }
   /* Chứng từ: MỘT CỘT (05/10/2026 tối, lệnh user: "ở trang lịch sử điểm, danh sách đơn hàng liệt kê thành 1 cột thôi nhé"). Trước đó là lưới tự chia cùng nếp sổ địa chỉ (.acc-addr-grid): hộp tối thiểu 420, auto-fill
      → 2 hộp một hàng khi cột nội dung ≥ 856 (từng ~1081). Từ khi cột nội dung bị trần 800 (05/10) lưới đã ra MỘT cột nhưng chỉ nhờ trần — ghim cứng một cột để nó không tự về hai cột khi cột nội dung rộng ra.
      Khe 16 giữ; mobile (index.html) vốn một cột, khe 12. */
@@ -1771,18 +1781,21 @@ window.RESP = (function () {
   .mbr-hl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .mbr-hl-i { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--general-secondary); border-radius: 4px; }
   .mbr-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-  /* Phương án B (01/12/2026): viền cột = MÀU NỀN của hạng (--tb), dải xám cho hạng có đặc quyền. Platinum #eeede9 rất nhạt — viền gần như chỉ thấy cạnh dải xám. */
-  .mbr-table [data-tier] { border-left: 1px solid var(--tb); border-right: 1px solid var(--tb); }
+  /* Phương án B (01/12/2026) → ĐỔI 11/12/2026 (user: "viền của từng hạng mục đang đậm khiến member nổi hơn các hạng sau"): viền cột THÂN bảng = MỘT màu trung tính `--general-border` cho cả 4 hạng (trước là màu nền hạng: Member #4a0a1a / Diamond #7a4a42 đậm, Gold #d9bf8c / Platinum #eeede9 nhạt ⇒ lệch). Viền cột ĐẦU vẫn màu nền hạng (--tb) để liền mặt thẻ. Đáy bảng cũng neutral (bỏ luật đóng đáy theo màu hạng). */
+  /* 11/12/2026 (lần 201, user TỰ SỬA Figma `tier-table` rồi bảo cập nhật code): KHUNG NGOÀI 1px `--general-border` bao THÂN bảng (trái · phải · đáy + đường ngay dưới đầu cột); vách dọc giữa các cột là ĐƠN 1px (mỗi ô chỉ viền PHẢI, cột nhãn viền trái + phải — trước: ô nào cũng viền trái + phải ⇒ vách đôi 2px); đầu cột vẫn viền hai bên màu hạng. Cột nhãn đệm 8px hai bên như Figma (cell pad 8). */
+  .mbr-table [data-tier] { border-right: 1px solid var(--general-border); }
+  .mbr-table thead [data-tier] { border-left: 1px solid var(--tb); border-right-color: var(--tb); }
+  .mbr-table tbody th:first-child { border-left: 1px solid var(--general-border); border-right: 1px solid var(--general-border); }
+  .mbr-table tbody tr:first-child > * { border-top: 1px solid var(--general-border); }
   .mbr-table [data-tier="member"] { --tb: #4a0a1a; } .mbr-table [data-tier="gold"] { --tb: #d9bf8c; } .mbr-table [data-tier="platinum"] { --tb: #eeede9; } .mbr-table [data-tier="diamond"] { --tb: #7a4a42; }
-  .mbr-table tbody tr:last-child [data-tier] { border-bottom-color: var(--tb); }
   .mbr-table tbody tr.mbr-z > * { background: var(--general-secondary); }
   .mbr-table thead th.mbr-th { padding: 0; border-bottom: 0; }
-  .mbr-table thead td:first-child { border-bottom: 0; }
+  .mbr-table thead th.mbr-corner { padding-top: 0; padding-bottom: 0; border-top: 1px solid var(--general-border); border-left: 1px solid var(--general-border); border-right: 1px solid var(--general-border); border-bottom: 0; }   /* 11/12/2026: ô góc trái đầu bảng có tiêu đề "Hạng" (user: "chỗ này thêm title Hạng nữa") — Libre 18 như tên hạng, canh trái đệm 8, giữa theo chiều dọc; rồi (user: "đóng khung cho nó giống bên dưới") viền trên + trái + phải 1px `--general-border` như khung thân bảng — đáy là đường kẻ trên của hàng đầu thân bảng (không viền đáy để khỏi dày 2px) */
   .mbr .mbr-tier { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 72px; color: var(--ta); }
   .mbr-table th, .mbr-table td { padding: 16px 12px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--general-border); font-weight: 400; }
-  .mbr-table th:first-child, .mbr-table td:first-child { width: 30%; text-align: left; padding-left: 0; }
+  .mbr-table th:first-child, .mbr-table td:first-child { width: 30%; text-align: left; padding-left: 8px; padding-right: 0; }   /* 11/12/2026: đệm trái 8 như Figma; đệm phải 0 để nhãn dài "Thư mời tham gia các sự kiện đặc quyền" (286,5px) vẫn 1 dòng trong cột 300 có 2 viền — Figma cũng sát vách (~4,5px) */
   .mbr-table thead th, .mbr-table thead td { padding-top: 0; }
-  .mbr-table .mbr-grp th { padding: 24px 0 8px; }
+  .mbr-table .mbr-grp th { padding: 24px 0 8px 8px; }
   .mbr-sub { display: block; margin-top: 4px; }
   .mbr-tick { display: inline-flex; color: var(--general-foreground); }
   .mbr-tick svg { width: 18px; height: 18px; margin: -2px; }
@@ -7639,7 +7652,7 @@ window.RESP = (function () {
      node `hm-usp` KHÔNG có fill, trong khi `hm-occ` · `hm-signup-band` · footer vẫn kem —
      tức đây là chủ ý chứ không phải sót. Khối USP nay nằm trên nền TRẮNG và tách 4 mục
      bằng vạch màu kem (xem rule `.hm-usp-item + .hm-usp-item`). */
-  html.skin-mt.skin-li :is(.hm-occ-band, .hm-occ, .hm-signup-band, .bg-secondary.mt-4, .dk-look-band, .look-band, .ph-rate) {
+  html.skin-mt.skin-li :is(.hm-occ-band, .hm-occ, .hm-signup-band, .bg-secondary.mt-4, .dk-look-band, .look-band, .ph-rate, .ph-block) {
     background: var(--cu-surface);
     --general-muted-foreground: #666666;
   }
@@ -17133,7 +17146,7 @@ function accMemberSkeleton() {
     <p class="skel-sr" role="status">Đang tải</p>`;
 }
 
-/* LỊCH SỬ ĐIỂM THƯỞNG (thân 929 sau link lùi + đầu tab 110, khe 24 — cả link lùi lẫn tiêu đề giữ THẬT): thẻ điểm 826 × 142 · khe 8 · băng quy đổi 64 (nền kem `bg-accent-0`, đệm 12, dòng 20 + khe 4 + dòng phụ 16) · danh sách:
+/* LỊCH SỬ ĐIỂM THƯỞNG (thân 929 sau link lùi + đầu tab 110, khe 24 — cả link lùi lẫn tiêu đề giữ THẬT): thẻ điểm 826 × 142 · khe 0 (10/12/2026: thẻ + băng chung MỘT hộp `.ph-block` nền kem cao 206, theo `box` 1219:153176 của user; trước đó khe 8) · băng quy đổi 64 (nền kem `bg-accent-0`, đệm 12, dòng 20 + khe 4 + dòng phụ 16) · danh sách:
    mỗi chứng từ MỘT dòng kẻ đáy — có mã đơn 147 (đệm 16 · ngày 16 · mã 20 · 3 dòng số 62, khe 8) · không có mã đơn 125 (2 dòng số 40). Số chứng từ + hình dáng đọc từ POINTS_HISTORY như trang thật. */
 function accPointsSkeleton() {
   const row = (lw, vw) => `<div class="flex items-center justify-between gap-4" style="height:18px">${skelBar(lw + 'px')}${skelBar(vw + 'px')}</div>`;
@@ -17145,9 +17158,9 @@ function accPointsSkeleton() {
         </div>`;
   return `
     <div class="flex flex-col gap-6" data-acc-skeleton aria-busy="true" aria-hidden="true">
-      <div class="flex flex-col gap-2">
+      <div class="ph-block bg-accent-0 flex flex-col">
         <div class="skel" style="height:142px;border-radius:8px"></div>
-        <div class="bg-accent-0 px-4 py-3 flex flex-col gap-1 skel-on">${skelLn(20, skelBar('120px'))}${skelLn(16, skelBar('290px'))}</div>
+        <div class="ph-rate bg-accent-0 px-4 py-3 flex flex-col gap-1 skel-on">${skelLn(20, skelBar('120px'))}${skelLn(16, skelBar('290px'))}</div>
       </div>
       <div class="ph-list">${POINTS_HISTORY.map(vch).join('')}</div>
     </div>
@@ -17583,10 +17596,11 @@ function accPoints() {
     <!-- Thẻ tóm tắt MẶC ÁO THẺ HẠNG: brief ghi "màu chỗ này theo màu của hạng thành
          viên" nên dùng đúng class mặt hạng của khách, nền + mực đổi theo hạng. Không có
          link "Xem lịch sử điểm" như brief vẽ: đang đứng trong chính trang lịch sử, link
-         đó tự trỏ về nó. Số dư Libre 32/40 cùng bậc tên hạng trên thẻ hạng. -->
+         đó tự trỏ về nó. Số dư Libre 32/40 cùng bậc tên hạng trên thẻ hạng.
+         10/12/2026 (khung user 1219:153176): thẻ + băng quy đổi nằm chung MỘT hộp .ph-block nền kem, khe 0 (trước: gap-2, mỗi mảnh một nền). -->
     <div class="flex flex-col gap-6">
       ${rewardExpiring() ? rewardExpireHtml() : ''}
-      <div class="flex flex-col gap-2">
+      <div class="ph-block bg-accent-0 flex flex-col">
         <div class="tier-card tier-face-${MEMBER_TIER} ph-card">
           <p class="tier-wm" aria-hidden="true">${t.ten || ''}</p>
           <span class="tc-cap">Điểm tích luỹ</span>
@@ -24380,7 +24394,7 @@ function membershipLead() {
     <div class="mbr-hl">${hl}
     </div>
     <table class="mbr-table">
-      <thead><tr><td></td>${head}</tr></thead>
+      <thead><tr><th scope="col" class="mbr-corner t-section-title text-foreground">Hạng</th>${head}</tr></thead>
       <tbody>
         ${rows}
         <tr class="mbr-grp"><th scope="row" class="t-lead font-medium text-foreground">Ưu đãi đặc quyền</th>${TIERS.map(t => tc(t, '')).join('')}</tr>
@@ -24731,8 +24745,10 @@ function trackStepTime(o, tl, i, two) {
 /* 20/10/2026: GỠ trackEvents · trackHistoryHtml · trackShipBox (hộp vận chuyển nền kem + thẻ "Lịch sử vận chuyển" của bản khách) — bản khách theo bố cục thành viên, xem orderDetailHTML. */
 
 /* Hộp báo sự cố giao hàng (khuôn `.net-err` = message): chỉ đơn ĐANG GIAO và chỉ khi bánh răng bật "Giao chậm" / "Thất bại". */
+/* 11/12/2026 — KHÁCH CHƯA LÀM ĐƯỢC hộp báo sự cố này (+ hộp thoại Báo giao chậm / Đổi địa chỉ / toast / lỗi mạng đi kèm) ⇒ ẨN. Toàn bộ mã GIỮ NGUYÊN: đổi TRACK_NOTE_ON = true là hiện lại. */
+const TRACK_NOTE_ON = false;
 function trackNoteBlock(o, desktop) {
-  if (o.status !== 'Đang giao hàng' || trackSim === 'normal') return '';
+  if (!TRACK_NOTE_ON || o.status !== 'Đang giao hàng' || trackSim === 'normal') return '';
   const late = trackSim === 'late';
   const act = late ? (trackReq[o.id] ? null : { label: 'Báo giao chậm', kind: 'late' }) : { label: 'Hẹn lại giờ giao', kind: 'change' };
   const box = `
@@ -27174,6 +27190,7 @@ const I18N = {
   'Ưu đãi đặc quyền': 'Exclusive privileges',
   'Đổi điểm hưởng ưu đãi mua sắm lên tới 10%': 'Redeem points for up to 10% off your shopping',
   'Dành cho hạng Platinum và Diamond': 'For Platinum and Diamond members',
+  'Hạng': 'Tier',   // 11/12/2026: tiêu đề góc bảng hạng — EN do mình dịch (cùng cách gọi 'Gold tier' / 'Tier upgrade requirement'), chờ duyệt
   'Điều kiện thăng hạng': 'Tier upgrade requirement',
   'Chi tiêu trong 365 ngày gần nhất': 'Spend over the last 365 days',
   'Ngay khi đăng ký thành viên DAFC': 'Upon joining DAFC membership',

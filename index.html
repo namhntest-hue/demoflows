@@ -869,9 +869,8 @@ window.RESP = (function () {
   .mbr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px; }
   .mbr .mbr-tab { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 4px; color: var(--ta); }
   .mbr .mbr-tab[aria-current] { box-shadow: 0 0 0 2px var(--general-background), 0 0 0 3px var(--general-foreground); }
-  /* Phương án B (01/12/2026): panel có viền 1px MÀU NỀN hạng (--tb); Platinum #eeede9 rất nhạt. Hạng có đặc quyền thêm nền xám. */
-  .mbr-panel { border: 1px solid var(--tb); padding: 0; }
-  .mbr-panel[data-tier="member"] { --tb: #4a0a1a; } .mbr-panel[data-tier="gold"] { --tb: #d9bf8c; } .mbr-panel[data-tier="platinum"] { --tb: #eeede9; } .mbr-panel[data-tier="diamond"] { --tb: #7a4a42; }
+  /* Phương án B (01/12/2026) → ĐỔI 11/12/2026 (user: "viền của từng hạng mục đang đậm khiến member nổi hơn các hạng sau"): viền panel 1px = MỘT màu trung tính `--general-border` cho cả 4 hạng (trước là màu nền hạng: Member #4a0a1a / Diamond #7a4a42 đậm, Gold / Platinum nhạt ⇒ lệch). Phân hạng đã có hàng tab mặt thẻ phía trên. */
+  .mbr-panel { border: 1px solid var(--general-border); padding: 0; }
   .mbr-row.mbr-z { background: var(--general-secondary); }
   .mbr-panel .mbr-row:last-of-type { border-bottom: 0; }
   .mbr-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--general-border); }
@@ -883,6 +882,27 @@ window.RESP = (function () {
   .mbr-dash { color: var(--general-muted-foreground); }
   .mbr-cta { display: flex; }
   .mbr-cta > button { width: 100%; }
+  /* ── OPTION "BẢNG CUỘN NGANG" (11/12/2026, bánh răng → "Bảng hạng thành viên"; user: "table giống desktop, scroll phần bên hạng, tiêu đề giữ nguyên") ──
+     Khuôn + viền = bản desktop (khung ngoài 1px `--general-border`, vách dọc ĐƠN, zebra, đầu cột = mặt thẻ viền màu hạng, ô góc "Hạng" có khung). Khác: bảng rộng 680 (cột nhãn 136 + 4 cột hạng × 136 — 11/12/2026 user: "chiều ngang dài nhất của ô nội dung sẽ là 136"; trước là 760 = 136 + 4 × 156) nằm trong khung cuộn ngang;
+     cột nhãn (+ ô góc) `position: sticky; left: 0` ĐỨNG YÊN, 4 cột hạng cuộn. Nền cột nhãn PHẢI đặc (trắng / xám zebra) để cột hạng trượt dưới không lộ. */
+  .mbr-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .mbr-table { width: 680px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  .mbr-table th, .mbr-table td { padding: 12px 8px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--general-border); font-weight: 400; background: var(--general-background); }
+  .mbr-table th:first-child { width: 136px; text-align: left; position: sticky; left: 0; z-index: 1; }
+  .mbr-table [data-tier] { border-right: 1px solid var(--general-border); }
+  .mbr-table thead [data-tier] { border-left: 1px solid var(--tb); border-right-color: var(--tb); }
+  .mbr-table [data-tier="member"] { --tb: #4a0a1a; } .mbr-table [data-tier="gold"] { --tb: #d9bf8c; } .mbr-table [data-tier="platinum"] { --tb: #eeede9; } .mbr-table [data-tier="diamond"] { --tb: #7a4a42; }
+  .mbr-table tbody th:first-child { border-left: 1px solid var(--general-border); border-right: 1px solid var(--general-border); }
+  .mbr-table tbody tr:first-child > * { border-top: 1px solid var(--general-border); }
+  .mbr-table tbody tr.mbr-z > * { background: var(--general-secondary); }
+  .mbr-table thead th.mbr-th { padding: 0; border-bottom: 0; }
+  .mbr-table thead th.mbr-corner { padding-top: 0; padding-bottom: 0; border-top: 1px solid var(--general-border); border-left: 1px solid var(--general-border); border-right: 1px solid var(--general-border); border-bottom: 0; z-index: 2; }
+  .mbr .mbr-tier { display: flex; align-items: center; justify-content: center; height: 56px; color: var(--ta); }
+  .mbr-table .mbr-grp th { padding: 16px 8px 4px; }
+  .mbr-table .mbr-sub { display: block; margin-top: 2px; }
+  /* 11/12/2026 (lần 207): ô HẠNG đệm ngang 7 (nhãn giữ 8) — ô 136 trừ viền 1 trừ đệm 2×7 còn 121 chữ; "1.000.000.000 VND" 12px cần 119,7 ⇒ vừa 1 dòng, không cần khoá `nowrap` (bản lần 206 từng dùng `.mbr-nw`, đã bỏ). */
+  .mbr-table td { padding-left: 7px; padding-right: 7px; }
+  .mbr-table .mbr-tick { display: flex; justify-content: center; }   /* 11/12/2026: tick là khối (không nằm trong dòng chữ) ⇒ hàng "Ưu đãi dịch vụ" 43 như Figma, không 46 */
   /* FAQ (02/12/2026): tiêu đề nhóm A–E; đoạn trả lời giữ ≤ 640 cho dễ đọc (mobile không cần). */
   .faq-grp { margin: 40px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--general-foreground); }
   .faq-grp:first-child { margin-top: 0; }
@@ -1733,6 +1753,16 @@ window.RESP = (function () {
   .ph-card { align-items: center; text-align: center; gap: 4px; padding: 24px 16px; }
   .ph-card > :not(.tier-wm) { position: relative; }
   .ph-exp { color: var(--tl); }
+  /* 10/12/2026 (user vẽ lại khối "Điểm tích luỹ" trong Figma — mobile Frame 103 `2128:37069` + Frame 102 `2123:271964`, desktop `box` 1219:153176 / 1435:137788): thẻ điểm + băng quy đổi nay là MỘT KHỐI liền —
+     hộp bọc `.ph-block` nền kem (copper-surface), khe 0 giữa thẻ và băng (trước: khe 8, mỗi mảnh một nền). Hộp cao 206 = thẻ 126 + băng 80 (mobile) · 142 + 64 (desktop); góc hộp VUÔNG như Figma — 2 góc TRÊN của thẻ (bo 8) vì thế lộ nền kem phía sau.
+     Danh sách chứng từ giữ nguyên chỗ: khe 8 của hộp cha Figma + đệm đầu 24 của danh sách (mt-2 + pt-6) = chứng từ đầu tiên vẫn cách đỉnh khối đúng như trước (mobile 238).
+     Thẻ trong khối KHÔNG đổ bóng / không viền trong (Figma không vẽ effect hay stroke ở thẻ điểm): bóng 0 18px 40px của .tier-card sẽ rơi đè lên băng kem ngay dưới thẻ.
+     Chữ thẻ Gold = `pampas/950` #2e211c (Figma gắn biến này cho cả 26 chữ thẻ điểm, lượt 274) thay vì --tl #35200f / --ts #2a180f của bộ mặt Gold — CHỈ thẻ Tóm tắt (.ph-card); thẻ hạng ở tab Hạng thành viên giữ nguyên.
+     Chữ chìm "GOLD" 7 % ẩn ở thẻ này: ở Figma cả 8 khung Lịch sử điểm (mobile ×4 · desktop ×4) đều không hiện chữ chìm (desktop còn lớp chữ nhưng fill ẩn, mobile không có lớp). Muốn trả lại: xoá luật `.ph-card .tier-wm` ngay dưới.
+     Chỉ `.ph-card` — chữ chìm ở thẻ hạng (tab Hạng thành viên) giữ nguyên. */
+  .ph-card { box-shadow: none; }
+  .ph-card .tier-wm { display: none; }
+  .tier-face-gold.ph-card { --tl: #2e211c; --ts: #2e211c; }
   /* Mã chứng từ luôn MỘT dòng (brief: "mã đơn hàng tối đa 30 ký tự nên canh size chữ trên
      1 hàng thôi") — cỡ giữ .t-lead 14/20, dài quá thì cắt "…" chứ không co chữ. */
   .ph-code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5683,7 +5713,7 @@ window.RESP = (function () {
      node `hm-usp` KHÔNG có fill, trong khi `hm-occ` · `hm-signup-band` · footer vẫn kem —
      tức đây là chủ ý chứ không phải sót. Khối USP nay nằm trên nền TRẮNG và tách 4 mục
      bằng vạch màu kem (xem rule `.hm-usp-item + .hm-usp-item`). */
-  html.skin-mt.skin-li :is(.hm-occ-band, .hm-occ, .hm-signup-band, .bg-secondary.mt-4, .dk-look-band, .look-band, .ph-rate) {
+  html.skin-mt.skin-li :is(.hm-occ-band, .hm-occ, .hm-signup-band, .bg-secondary.mt-4, .dk-look-band, .look-band, .ph-rate, .ph-block) {
     background: var(--cu-surface);
     --general-muted-foreground: #666666;
   }
@@ -13075,7 +13105,7 @@ function accMemberSkeleton() {
     <p class="skel-sr" role="status">Đang tải</p>`;
 }
 
-/* LỊCH SỬ ĐIỂM THƯỞNG (thân 928; đầu tab = link lùi + tiêu đề, giữ THẬT): thẻ điểm 343 × 126 · khe 8 · băng quy đổi 80 (nền kem `bg-accent-0`, đệm 12, dòng 20 + khe 4 + 2 dòng phụ 32) · danh sách (đệm đầu 24) mỗi chứng từ MỘT dòng kẻ đáy:
+/* LỊCH SỬ ĐIỂM THƯỞNG (thân 928; đầu tab = link lùi + tiêu đề, giữ THẬT): thẻ điểm 343 × 126 · khe 0 (10/12/2026: thẻ + băng chung MỘT hộp `.ph-block` nền kem cao 206, theo Frame 103 của user; trước đó khe 8) · băng quy đổi 80 (nền kem `bg-accent-0`, đệm 12, dòng 20 + khe 4 + 2 dòng phụ 32) · danh sách (cách hộp 8 + đệm đầu 24) mỗi chứng từ MỘT dòng kẻ đáy:
    có mã đơn 147 (đệm 16 · ngày 16 · mã 20 · 3 dòng số 62, khe 8) · không có mã đơn 125 (2 dòng số 40). Số chứng từ + hình dáng đọc từ POINTS_HISTORY như trang thật. */
 function accPointsSkeleton() {
   const row = (lw, vw) => `<div class="flex items-center justify-between gap-4" style="height:18px">${skelBar(lw + 'px')}${skelBar(vw + 'px')}</div>`;
@@ -13087,12 +13117,14 @@ function accPointsSkeleton() {
         </div>`;
   return `
     <div class="px-4 flex flex-col" data-acc-skeleton aria-busy="true" aria-hidden="true">
-      <div class="skel" style="height:126px;border-radius:8px"></div>
-      <div class="bg-accent-0 px-4 py-3 mt-2 flex flex-col gap-1 skel-on">
-        ${skelLn(20, skelBar('120px'))}
-        <div>${skelLn(16, skelBar('100%'))}${skelLn(16, skelBar('62%'))}</div>
+      <div class="ph-block bg-accent-0 flex flex-col">
+        <div class="skel" style="height:126px;border-radius:8px"></div>
+        <div class="ph-rate bg-accent-0 px-4 py-3 flex flex-col gap-1 skel-on">
+          ${skelLn(20, skelBar('120px'))}
+          <div>${skelLn(16, skelBar('100%'))}${skelLn(16, skelBar('62%'))}</div>
+        </div>
       </div>
-      <div class="ph-list pt-6">${POINTS_HISTORY.map(vch).join('')}</div>
+      <div class="ph-list mt-2 pt-6">${POINTS_HISTORY.map(vch).join('')}</div>
     </div>
     <p class="skel-sr" role="status">Đang tải</p>`;
 }
@@ -13526,24 +13558,26 @@ function accPoints() {
            1. thẻ tóm tắt mặc áo THẺ HẠNG (nền + mực theo hạng của khách — "màu chỗ này
               theo màu của hạng thành viên"), canh giữa: nhãn · số dư · hạn dùng. BỎ link
               "Xem lịch sử điểm" brief vẽ trên thẻ: đang đứng ngay trong trang lịch sử;
-           2. băng quy đổi accent-0 sát dưới thẻ (khe 8);
-           3. mỗi chứng từ MỘT DÒNG chỉ có vạch kẻ dưới, KHÔNG khung (09/10/2026: bỏ hộp viền, khe 16 → 0 — khung desktop user 1219:153110; trước đó hộp viền V2 bo 0, khe 16 / 12), cách băng 24. Mã chứng từ đứng
+           2. băng quy đổi accent-0 sát dưới thẻ (khe 8 — ĐÃ ĐỔI 10/12/2026: khe 0, thẻ + băng nằm chung MỘT hộp .ph-block nền kem, cao 206, theo Frame 103 của user);
+           3. mỗi chứng từ MỘT DÒNG chỉ có vạch kẻ dưới, KHÔNG khung (09/10/2026: bỏ hộp viền, khe 16 → 0 — khung desktop user 1219:153110; trước đó hộp viền V2 bo 0, khe 16 / 12), cách băng 24 (10/12/2026: cách HỘP 8 + đệm đầu 24 — băng kéo lên 8 nên chứng từ vẫn đứng đúng chỗ cũ). Mã chứng từ đứng
               MỘT dòng (.ph-code). Số trong hộp là Inter; riêng số dư trên thẻ mượn
               .tc-name (Libre 32/40) như tên hạng — nó là con số trưng bày của thẻ.
          Khe dưới băng dùng pt-6 của lưới: bản tailwind.css dựng sẵn không có mt-6. -->
     <div class="px-4 flex flex-col">
       ${rewardExpiring() ? `<div class="pb-4">${rewardExpireHtml()}</div>` : ''}
-      <div class="tier-card tier-face-${MEMBER_TIER} ph-card">
-        <p class="tier-wm" aria-hidden="true">${t.ten}</p>
-        <span class="tc-cap">Điểm tích luỹ</span>
-        <p class="tc-name">${vn(REWARD_POINTS)}</p>
-        ${REWARD_POINTS ? `<p class="t-single ph-exp">Hết hạn vào <span>${REWARD_EXPIRY}</span></p>` : '<p class="t-single ph-exp">Bạn chưa có điểm thưởng</p>'}
+      <div class="ph-block bg-accent-0 flex flex-col">
+        <div class="tier-card tier-face-${MEMBER_TIER} ph-card">
+          <p class="tier-wm" aria-hidden="true">${t.ten}</p>
+          <span class="tc-cap">Điểm tích luỹ</span>
+          <p class="tc-name">${vn(REWARD_POINTS)}</p>
+          ${REWARD_POINTS ? `<p class="t-single ph-exp">Hết hạn vào <span>${REWARD_EXPIRY}</span></p>` : '<p class="t-single ph-exp">Bạn chưa có điểm thưởng</p>'}
+        </div>
+        <div class="ph-rate bg-accent-0 px-4 py-3 flex flex-col gap-1">
+          <p class="t-lead text-foreground">1 điểm = 1.000 ₫</p>
+          <p class="t-single text-secondary-foreground">Quy đổi điểm thưởng giảm đến 10% trên tổng hoá đơn</p>
+        </div>
       </div>
-      <div class="ph-rate bg-accent-0 px-4 py-3 mt-2 flex flex-col gap-1">
-        <p class="t-lead text-foreground">1 điểm = 1.000 ₫</p>
-        <p class="t-single text-secondary-foreground">Quy đổi điểm thưởng giảm đến 10% trên tổng hoá đơn</p>
-      </div>
-      <div class="ph-list pt-6">
+      <div class="ph-list mt-2 pt-6">
         ${POINTS_HISTORY.length ? '' : accEmptyHTML('Chưa có giao dịch điểm', 'Mua sắm tại DAFC để tích điểm — mỗi 100.000 ₫ được 1 điểm.', 'Tiếp tục mua sắm')}${POINTS_HISTORY.map(h => `
         <div class="border-b border-border py-4 flex flex-col gap-2">
           <p class="t-single text-muted-foreground">${h.date}${h.note ? ` · <span>${h.note}</span>` : ''}</p>
@@ -18636,8 +18670,10 @@ function ckSection(i, title, openBody, doneBody) {
         <p class="t-section-title ck-title flex-1 min-w-0 text-foreground transition-opacity duration-300">${title}</p>
       </div>
       <!-- Figma 420:7321: "Thay đổi" là t-body-multiline 12/18 màu #404040 (chữ phụ),
-           không phải màu chữ chính — nó là lối phụ bên cạnh tiêu đề bước. -->
-      <button class="t-multiline ck-change text-secondary-foreground press shrink-0" data-goto="${i}">Thay đổi</button>
+           không phải màu chữ chính — nó là lối phụ bên cạnh tiêu đề bước.
+           10/12/2026 (user, khung 1462:197833: "mấy cái nút Thay đổi phải có underline luôn"): GẠCH CHÂN như bản desktop (ck-change underline) và như master step-head ở Figma —
+           trước đó mobile là chữ trơn. Gạch dùng tiện ích underline (độ dày / khoảng cách mặc định, đúng như desktop và như Figma AUTO) và ăn màu chữ #404040. -->
+      <button class="t-multiline ck-change underline text-secondary-foreground press shrink-0" data-goto="${i}">Thay đổi</button>
     </div>
     <div class="ck-open acc-body"><div class="acc-inner">${openBody}</div></div>
     <div class="ck-done acc-body"><div class="acc-inner">${doneBody || ''}</div></div>
@@ -21896,6 +21932,29 @@ POLICY_DATA.faq = {
   ],
 };
 
+/* 11/12/2026 — OPTION "BẢNG CUỘN NGANG" (user: "bản mobile làm thêm 1 option mà có table giống desktop, mà scroll phần bên hạng, còn cái tiêu đề giữ nguyên"):
+   `mbrView` 'table' (MẶC ĐỊNH từ 11/12/2026 — user: "cho bản bảng cuộn ngang làm mặc định luôn": bảng 5 cột như desktop, cột nhãn + ô góc "Hạng" ĐỨNG YÊN `position: sticky`, 4 cột hạng CUỘN ngang) | 'tabs' (hàng tab + panel từng hạng — bản cũ, còn trong bánh răng). Đổi bằng bánh răng → "Bảng hạng thành viên". Chỉ mobile; desktop vốn đã là bảng. */
+let mbrView = 'table';
+function mbrTableHTML() {
+  const head = TIERS.map(t => `<th scope="col" class="mbr-th" data-tier="${t.id}"><span class="mbr-tier tier-face-${t.id}"><span class="t-block-title">${mbrName(t)}</span></span></th>`).join('');
+  const tc = (t, inner, cls = '') => `<td class="${cls}" data-tier="${t.id}">${inner}</td>`;
+  const zc = i => i % 2 === 0 ? ' class="mbr-z"' : '';
+  const sub = s => s ? `<span class="mbr-sub t-multiline font-light text-muted-foreground">${s}</span>` : '';
+  const rows = MBR_ROWS.map((r, i) => `<tr${zc(i)}><th scope="row" class="t-multiline text-foreground">${r.k}${sub(r.s)}${sub(r.s3)}</th>${TIERS.map(t => tc(t, mbrCell(r.v(t)), 't-multiline font-light text-foreground')).join('')}</tr>`).join('');   // 11/12/2026 (theo Figma user chỉnh, README lần 205): chữ giá trị 4 cột hạng = t-body-multiline 12/18 (trước 14/20 `t-lead`)
+  const perks = MBR_PERKS.map((p, i) => `<tr${zc(i)}><th scope="row" class="t-multiline text-foreground">${p}</th>${TIERS.map(t => tc(t, mbrVip(t) ? mbrTick : mbrDash, 't-multiline font-light text-foreground')).join('')}</tr>`).join('');
+  return `
+      <div class="mbr-scroll" tabindex="0" role="region" aria-label="Bảng hạng thành viên">
+        <table class="mbr-table">
+          <thead><tr><th scope="col" class="mbr-corner t-block-title text-foreground">Hạng</th>${head}</tr></thead>
+          <tbody>
+            ${rows}
+            <tr class="mbr-grp"><th scope="row" class="t-multiline font-medium text-foreground">Ưu đãi đặc quyền</th>${TIERS.map(t => tc(t, '')).join('')}</tr>
+            ${perks}
+          </tbody>
+        </table>
+      </div>`;
+}
+
 /* Khối dẫn MOBILE: lời mở · 3 ô xếp dọc · HÀNG TAB 4 hạng + một bảng nhãn–giá trị cho hạng đang chọn (trang gốc cũng dùng tab ở mobile) · nút. Đổi tab = wireMembership (ẩn / hiện panel, không vẽ lại). */
 function membershipLead() {
   const intro = MBR_INTRO.map(t => `<p class="t-multiline font-light text-secondary-foreground">${t}</p>`).join('');
@@ -21920,10 +21979,10 @@ function membershipLead() {
     </div>
     <div class="mbr-hl">${hl}
     </div>
-    <div>
+    ${mbrView === 'table' ? mbrTableHTML() : `<div>
       <div class="mbr-tabs">${tabs}</div>
       ${TIERS.map(panel).join('')}
-    </div>
+    </div>`}
     ${mbrCta('Đăng ký ngay')}
   </section>`;
 }
@@ -22252,8 +22311,10 @@ function trackStepTime(o, tl, i, two) {
 /* 20/10/2026: GỠ trackEvents · trackHistoryHtml · trackShipBox (hộp vận chuyển nền kem + thẻ "Lịch sử vận chuyển" của bản khách) — bản khách theo bố cục thành viên, xem orderDetailHTML. */
 
 /* Hộp báo sự cố giao hàng (khuôn `.net-err` = message): chỉ đơn ĐANG GIAO và chỉ khi bánh răng bật "Giao chậm" / "Thất bại". */
+/* 11/12/2026 — KHÁCH CHƯA LÀM ĐƯỢC hộp báo sự cố này (+ hộp thoại Báo giao chậm / Đổi địa chỉ / toast / lỗi mạng đi kèm) ⇒ ẨN. Toàn bộ mã GIỮ NGUYÊN: đổi TRACK_NOTE_ON = true là hiện lại. */
+const TRACK_NOTE_ON = false;
 function trackNoteBlock(o, desktop) {
-  if (o.status !== 'Đang giao hàng' || trackSim === 'normal') return '';
+  if (!TRACK_NOTE_ON || o.status !== 'Đang giao hàng' || trackSim === 'normal') return '';
   const late = trackSim === 'late';
   const act = late ? (trackReq[o.id] ? null : { label: 'Báo giao chậm', kind: 'late' }) : { label: 'Hẹn lại giờ giao', kind: 'change' };
   const box = `
@@ -24004,6 +24065,7 @@ const I18N = {
   'Ưu đãi đặc quyền': 'Exclusive privileges',
   'Đổi điểm hưởng ưu đãi mua sắm lên tới 10%': 'Redeem points for up to 10% off your shopping',
   'Dành cho hạng Platinum và Diamond': 'For Platinum and Diamond members',
+  'Hạng': 'Tier',   // 11/12/2026: tiêu đề ô góc bảng hạng (option bảng cuộn ngang) — EN do mình dịch, chờ duyệt; cùng khoá với bản desktop
   'Điều kiện thăng hạng': 'Tier upgrade requirement',
   'Chi tiêu trong 365 ngày gần nhất': 'Spend over the last 365 days',
   'Ngay khi đăng ký thành viên DAFC': 'Upon joining DAFC membership',
@@ -30571,6 +30633,17 @@ document.body.insertAdjacentHTML('beforeend', `
             <button data-tiersim="${id}" class="t-multiline tiersimopt flex-1 h-8 rounded-full transition-colors press ${id === MEMBER_TIER ? 'bg-background text-foreground font-medium shadow-sm' : 'text-muted-foreground'}">${label}</button>`).join('')}
         </div>
       </div>
+      <!-- BẢNG HẠNG THÀNH VIÊN (11/12/2026, user: "bản mobile làm thêm 1 option mà có table giống desktop, scroll phần bên hạng, tiêu đề giữ nguyên") — 2 phương án hiển thị bảng hạng ở trang Chương trình thành viên (mobile); bấm xong tự mở trang. Mặc định "Bảng cuộn ngang" (từ 11/12/2026); "Tab theo hạng" = bản cũ. -->
+      <div class="px-3 pb-2">
+        <p class="t-multiline tracking-[0.12em] text-muted-foreground">Bảng hạng thành viên</p>
+        <p class="t-single sp-note text-muted-foreground">Chăm sóc khách hàng → Chương trình thành viên: bảng như desktop (cột nhãn đứng yên, cột hạng cuộn ngang) · hàng tab từng hạng.</p>
+      </div>
+      <div class="px-3 pb-3">
+        <div class="flex p-0.5 rounded-full bg-secondary" role="group" aria-label="Bảng hạng thành viên">
+          ${[['table','Bảng cuộn ngang'],['tabs','Tab theo hạng']].map(([id, label]) => `
+            <button data-mbrview="${id}" class="t-multiline mbrviewopt flex-1 h-8 rounded-full transition-colors press ${id === mbrView ? 'bg-background text-foreground font-medium shadow-sm' : 'text-muted-foreground'}">${label}</button>`).join('')}
+        </div>
+      </div>
       <div class="px-3 pb-2">
         <p class="t-multiline tracking-[0.12em] text-muted-foreground">Dữ liệu tài khoản</p>
         <p class="t-single sp-note text-muted-foreground">Tài khoản (điểm, đơn, lịch sử điểm): đầy đủ · khách mới · điểm sắp hết hạn.</p>
@@ -30857,7 +30930,7 @@ document.body.insertAdjacentHTML('beforeend', `
   /* Hết phiên ngay (16/10/2026): đóng panel rồi mở hộp thoại, đợi panel khép xong (~0,26 s) cho người xem thấy hộp thoại, không phải hai lớp chồng nhau. */
   panel.querySelectorAll('[data-sim-session]').forEach(btn => btn.addEventListener('click', () => { closeP(); setTimeout(sessionExpire, 260); }));
   /* Lô 2 "Cần bổ sung" (16/10/2026): công tắc Tình huống đăng nhập / Mã OTP đổi biến toàn cục (loginSim / otpSim) và dọn bộ đếm; 3 nút "Liên kết đặt lại mật khẩu" MỞ trang tương ứng (không phải công tắc). */
-  [['data-loginsim', 'loginsim', v => { loginSim = v; loginFails = 0; loginLocked = false; authMsgClear(); }], ['data-otpsim', 'otpsim', v => { otpSim = v; otpFails = 0; }], ['data-pbhsim', 'pbhsim', v => { pbhSim = v; }], ['data-tiersim', 'tiersim', v => { setMemberTier(v); closeP(); setTimeout(() => accGearGo('member'), 260); }], ['data-accdata', 'accdata', v => { accDemoData = v; accDemoApply('data'); closeP(); setTimeout(() => (v === 'expiring' ? accGearGo('member', 'points') : accGearGo('orders')), 260); }], ['data-accaddr', 'accaddr', v => { accDemoAddr = v; accDemoApply('addr'); closeP(); setTimeout(() => accGearGo('address'), 260); }], ['data-accorders', 'accorders', v => { accDemoOrders = v; accDemoApply('orders'); closeP(); setTimeout(() => accGearGo('orders'), 260); }], ['data-offstore', 'offstore', v => { offStoreMode = v; ordersChannel = 'offline'; closeP(); setTimeout(() => accGearGo('orders'), 260); }],['data-oossim', 'oossim', v => { oosSim = v; }], ['data-failwhy', 'failwhy', v => { payFailWhy = v; if (current === 'pay' && payStage === 'fail') go('pay', { force: true }); }], ['data-shipsim', 'shipsim', v => { shipSim = v; const r = document.querySelector('[data-screen="checkout"]'); if (r) rerenderCheckout(r); }], ['data-tracksim', 'tracksim', v => { trackSim = v; closeP(); setTimeout(trackGearGo, 260); }], ['data-imgsim', 'imgsim', v => { imgSim = v; imgSimApply(); }], ['data-colorsim', 'colorsim', v => { colorSim = v; closeP(); setTimeout(colorSimApply, 260); }], ['data-cartsim', 'cartsim', v => { cartSim = v; closeP(); setTimeout(cartSimApply, 260); }], ['data-valsim', 'valsim', v => { valSim = v; closeP(); setTimeout(valSimApply, 260); }]].forEach(([attr, key, set]) => {
+  [['data-loginsim', 'loginsim', v => { loginSim = v; loginFails = 0; loginLocked = false; authMsgClear(); }], ['data-otpsim', 'otpsim', v => { otpSim = v; otpFails = 0; }], ['data-pbhsim', 'pbhsim', v => { pbhSim = v; }], ['data-tiersim', 'tiersim', v => { setMemberTier(v); closeP(); setTimeout(() => accGearGo('member'), 260); }], ['data-accdata', 'accdata', v => { accDemoData = v; accDemoApply('data'); closeP(); setTimeout(() => (v === 'expiring' ? accGearGo('member', 'points') : accGearGo('orders')), 260); }], ['data-accaddr', 'accaddr', v => { accDemoAddr = v; accDemoApply('addr'); closeP(); setTimeout(() => accGearGo('address'), 260); }], ['data-accorders', 'accorders', v => { accDemoOrders = v; accDemoApply('orders'); closeP(); setTimeout(() => accGearGo('orders'), 260); }], ['data-offstore', 'offstore', v => { offStoreMode = v; ordersChannel = 'offline'; closeP(); setTimeout(() => accGearGo('orders'), 260); }], ['data-mbrview', 'mbrview', v => { mbrView = v; closeP(); setTimeout(() => go('membership', { force: true }), 260); }],['data-oossim', 'oossim', v => { oosSim = v; }], ['data-failwhy', 'failwhy', v => { payFailWhy = v; if (current === 'pay' && payStage === 'fail') go('pay', { force: true }); }], ['data-shipsim', 'shipsim', v => { shipSim = v; const r = document.querySelector('[data-screen="checkout"]'); if (r) rerenderCheckout(r); }], ['data-tracksim', 'tracksim', v => { trackSim = v; closeP(); setTimeout(trackGearGo, 260); }], ['data-imgsim', 'imgsim', v => { imgSim = v; imgSimApply(); }], ['data-colorsim', 'colorsim', v => { colorSim = v; closeP(); setTimeout(colorSimApply, 260); }], ['data-cartsim', 'cartsim', v => { cartSim = v; closeP(); setTimeout(cartSimApply, 260); }], ['data-valsim', 'valsim', v => { valSim = v; closeP(); setTimeout(valSimApply, 260); }]].forEach(([attr, key, set]) => {
     panel.querySelectorAll('[' + attr + ']').forEach(btn => btn.addEventListener('click', () => {
       set(btn.dataset[key]);
       panel.querySelectorAll('[' + attr + ']').forEach(x => {
