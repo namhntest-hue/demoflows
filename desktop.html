@@ -2386,6 +2386,456 @@ window.RESP = (function () {
     .blog-feature-copy { max-width: none; }
     .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  /* BLOG-VER:CSS:BEGIN */
+  /* ── BLOG · 4 PHƯƠNG ÁN (11/12/2026) — KHAI GIỐNG HỆT ở 2 file ──
+     User: "cái bộ trang blog á, tạo cho tôi 4 phương án nhé". Mỗi phương án = bộ lớp .bv-{a|b|c|d}-* cho CẢ danh sách lẫn bài; phần dùng chung = .bv-* (khung, ảnh, chip, tab, veil).
+     Viết MOBILE-FIRST: đổi bố cục ở 768 (tablet) và 1024 (desktop); index.html chỉ chạy < 768, desktop.html chạy ≥ 768 nên cùng một khối CSS đúng cho cả hai.
+     Màu: CHỈ thang pampas của .blog-root (--bl-*); chữ trên mảng kem / cát / tối đã có mực riêng qua .blog-band--paper|band|dark. Chữ TRÊN ẢNH = trắng đặt trên veil đen .58 (kết quả xấu nhất — ảnh trắng — vẫn 5:1).
+     Cột dính (byline A · thẻ bên C · xem trước + tiêu đề D) đặt top 144px: thanh điều hướng desktop cao 161px, dính ở top −32px ⇒ che 129px khi cuộn.
+     Luật giữ nguyên: bo 0, không bóng, kẻ 1px (gạch 2px chỉ làm dấu "đang chọn"), không chữ hoa, Libre cho tiêu đề (t-display-title 24/32 · t-section-title 18/24 · t-block-title 16/24 · 32/40 · 40/50), Inter cho chữ chạy. */
+  .blog-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2; }
+  .bv-frame { width: 100%; max-width: 1440px; margin: 0 auto; }
+  .bv-pad { padding-left: 16px; padding-right: 16px; }
+  .bv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .bv-ph { position: relative; overflow: hidden; background: var(--bl-sand); }
+  .bv-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .bv-h1, .bv-h1x { font-family: var(--font-head); font-weight: 400; font-size: 32px; line-height: 40px; }
+  .bv-t-xl { font-size: 24px; line-height: 32px; }
+  /* Nhãn chuyên mục dạng CHỮ (không chip): ô vuông 8 tô theo tông mục — thương hiệu đồng · xu hướng đậm · tin tức cát. */
+  .bv-kick { display: inline-flex; align-items: center; gap: 8px; color: var(--general-secondary-foreground); }
+  .bv-kick::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--bl-line); }
+  .bv-kick[data-bcat="brand"]::before { background: var(--bl-copper); }
+  .bv-kick[data-bcat="trend"]::before { background: var(--bl-espresso); }
+  .bv-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; background: #ffffff; color: var(--bl-espresso); }
+  .bv-link { display: inline-block; width: fit-content; color: var(--general-foreground); text-decoration: underline; text-underline-offset: 4px; transition: color .18s ease; }
+  .group:hover .bv-link, .bv-link:hover { color: var(--bl-copper); }
+  .bv-cta { width: 100%; }
+  .bv-share { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--bl-line); }
+  .bv-share-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  /* Ô ảnh phủ chữ: ảnh kín ô, veil đen ở đáy, chữ trắng ghim đáy. */
+  .bv-over { position: relative; display: block; width: 100%; overflow: hidden; background: var(--bl-espresso); }
+  .bv-over > .bv-ph { position: absolute; inset: 0; }
+  /* Lớp phủ đen BÁM THEO khối chữ (không cố định theo % ô ảnh): đặc .58 sau toàn bộ chữ, mờ dần 56px phía trên → tiêu đề dài mấy dòng vẫn đứng trên nền đặc. */
+  .bv-b-cover-copy, .bv-b-big-copy, .bv-b-hero-copy { z-index: 0; }
+  .bv-b-cover-copy::before, .bv-b-big-copy::before, .bv-b-hero-copy::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; top: -56px; pointer-events: none; background: linear-gradient(to top, rgba(0, 0, 0, .58) 0, rgba(0, 0, 0, .58) calc(100% - 56px), rgba(0, 0, 0, 0) 100%); }
+  .bv-on-img { color: #ffffff; }
+  /* Hàng tab chuyên mục (cuộn ngang khi hẹp); mỗi phương án tô lại dáng tab. */
+  .bv-tabs { display: flex; gap: 8px 24px; overflow-x: auto; }
+  .bv-tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 48px; white-space: nowrap; color: var(--general-secondary-foreground); transition: color .18s ease, background .18s ease, border-color .18s ease; }
+  .bv-tab:hover, .bv-tab[aria-current] { color: var(--general-foreground); }
+  .bv-tab:focus-visible { outline: 2px solid var(--bl-copper); outline-offset: 2px; }
+  .bv-n { color: var(--general-muted-foreground); }
+  .bv-b .bv-tab, .bv-c .bv-tab { height: 40px; padding: 0 16px; border: 1px solid var(--bl-line); color: #404040; }
+  .bv-b .bv-tabs, .bv-c .bv-tabs { gap: 8px; }
+  .bv-b .bv-tab:hover, .bv-c .bv-tab:hover { background: var(--bl-band); }
+  .bv-b .bv-tab[aria-current] { background: var(--bl-espresso); border-color: var(--bl-espresso); color: var(--bl-paper); }
+  .bv-c .bv-tab[aria-current] { background: var(--bl-band); border-color: var(--bl-espresso); color: var(--bl-espresso); }
+  @media (min-width: 768px) {
+    .bv-pad { padding-left: 24px; padding-right: 24px; }
+    .bv-h1, .bv-h1x { font-size: 40px; line-height: 50px; }
+    .bv-t-xl { font-size: 32px; line-height: 40px; }
+    .bv-cta { width: fit-content; }
+  }
+
+  /* ══ A · BÁO IN ══ */
+  .bv-a-head { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-bottom: 1px solid var(--bl-band); }
+  .bv-a .bv-tabs { gap: 24px; }
+  .bv-a .bv-tab { margin-bottom: -1px; border-bottom: 2px solid transparent; }
+  .bv-a .bv-tab[aria-current] { border-bottom-color: var(--bl-espresso); }
+  .bv-a-lead { display: flex; flex-direction: column; gap: 16px; padding-top: 24px; padding-bottom: 32px; }
+  .bv-a-lead-btn { display: grid; gap: 20px; width: 100%; }
+  .bv-a-lead-ph { aspect-ratio: 3 / 2; }
+  .bv-a-lead-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .bv-a-list { border-top: 1px solid var(--bl-band); }
+  .bv-a-row { display: grid; grid-template-columns: minmax(0, 1fr) 112px; grid-template-areas: "meta thumb" "copy thumb"; grid-template-rows: auto 1fr; gap: 8px 16px; width: 100%; padding: 20px 0; border-bottom: 1px solid var(--bl-band); }
+  .bv-a-row-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .bv-a-row-copy { grid-area: copy; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .bv-a-thumb { grid-area: thumb; aspect-ratio: 4 / 3; align-self: start; }
+  .bv-a-row-ex { display: none; }
+  .bv-a-row-title { transition: color .18s ease; }
+  .bv-a-row:hover .bv-a-row-title { color: var(--bl-copper); }
+  /* bài */
+  .bv-a-art { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+  .bv-a-by-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .bv-a-by-act { display: none; }
+  .bv-a-main { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .bv-a-title { display: flex; flex-direction: column; gap: 16px; }
+  .bv-a-stand { font-family: var(--font-head); font-size: 18px; line-height: 24px; color: var(--general-secondary-foreground); }
+  .bv-a-hero { margin: 0; background: var(--bl-sand); }
+  .bv-a-hero img { display: block; width: 100%; height: auto; max-height: 640px; object-fit: cover; }
+  .bv-a-body { display: flex; flex-direction: column; gap: 16px; }
+  .bv-a-body :is(.blog-vi, .blog-en) > * { width: 100%; max-width: 720px; }
+  .bv-a-body :is(.blog-vi, .blog-en) > .blog-gal { max-width: none; }
+  .bv-a-body .blog-h { padding-top: 16px; border-top: 1px solid var(--bl-band); }
+  .bv-a-body .blog-h::before { display: none; }
+  .bv-a-body .blog-q { padding: 4px 0 4px 20px; background: transparent; border-left: 2px solid var(--bl-espresso); color: var(--general-foreground); font-family: var(--font-head); }
+  .bv-a-body .blog-q::before { display: none; }
+  .bv-a-store { padding: 24px 16px; border: 1px solid var(--bl-band); }
+  .bv-a-store .blog-store { text-align: left; }
+  .bv-a-store .blog-store-col { align-items: flex-start; }
+  .bv-a-foot { display: flex; flex-direction: column; gap: 24px; }
+  .bv-a-rel { display: flex; flex-direction: column; gap: 8px; padding-top: 32px; padding-bottom: 40px; }
+  @media (min-width: 768px) {
+    .bv-a-head { padding-top: 16px; }
+    .bv-a-lead { padding-top: 32px; padding-bottom: 40px; }
+    .bv-a-row { grid-template-columns: minmax(0, 1fr) 200px; gap: 12px 24px; padding: 28px 0; }
+    .bv-a-row-ex { display: -webkit-box; }
+    .bv-a-row-copy { gap: 12px; }
+    .bv-a-art { padding-bottom: 56px; }
+    .bv-a-main { gap: 32px; }
+    .bv-a-stand { font-size: 24px; line-height: 32px; }
+    .bv-a-body { gap: 24px; }
+    .bv-a-store { padding: 32px; }
+    .bv-a-rel { padding-top: 48px; padding-bottom: 72px; gap: 16px; }
+  }
+  @media (min-width: 1024px) {
+    .bv-a-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px; }
+    .bv-a-head .bv-h1 { padding-bottom: 6px; }
+    .bv-a-lead-btn { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+    .bv-a-lead-copy { max-width: 460px; gap: 16px; }
+    .bv-a-row { grid-template-columns: 176px minmax(0, 1fr) 264px; grid-template-areas: "meta copy thumb"; grid-template-rows: auto; gap: 32px; padding: 32px 0; }
+    .bv-a-row-meta { flex-direction: column; gap: 8px; }
+    .bv-a-art { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 48px; max-width: 1152px; margin: 0 auto; padding-top: 16px; }
+    .bv-a-by { position: sticky; top: 144px; align-self: start; padding-top: 8px; }
+    .bv-a-by-in { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .bv-a-by-act { display: flex; flex-direction: column; gap: 24px; width: 100%; margin-top: 24px; }
+    .bv-a-by-act .bv-cta { width: 100%; padding: 0 12px; }
+    .bv-a-by-act .bv-share { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .bv-a-foot { display: none; }
+    .bv-a-rel { max-width: 1152px; margin: 0 auto; }
+  }
+
+  /* ══ B · BÌA TẠP CHÍ ══ */
+  .bv-b-page { padding-bottom: 8px; }
+  .bv-b-head { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; padding-bottom: 16px; }
+  .bv-b-cover { aspect-ratio: 4 / 5; }
+  .bv-b-cover-copy { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 16px; }
+  .bv-b-cover-title { font-family: var(--font-head); font-weight: 400; font-size: 24px; line-height: 32px; }
+  .bv-b-cta { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, .72); color: #ffffff; transition: background .18s ease, color .18s ease; }
+  .bv-b-cover:hover .bv-b-cta { background: #ffffff; color: var(--bl-espresso); }
+  .bv-b-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; padding-bottom: 8px; }
+  .bv-b-big { aspect-ratio: 4 / 5; }
+  .bv-b-big-copy { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 16px; }
+  .bv-b-big-title { font-family: var(--font-head); font-weight: 400; font-size: 24px; line-height: 32px; }
+  .bv-b-sm { display: flex; flex-direction: column; min-width: 0; }
+  .bv-b-sm-ph { aspect-ratio: 3 / 2; }
+  .bv-b-sm-body { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
+  .bv-b-sm-title { transition: color .18s ease; }
+  .bv-b-sm:hover .bv-b-sm-title { color: var(--bl-copper); }
+  /* bài */
+  .bv-b-hero { aspect-ratio: 4 / 5; }
+  .bv-b-hero-copy { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 16px; }
+  .bv-b-hero-title { font-family: var(--font-head); font-weight: 400; font-size: 24px; line-height: 32px; }
+  .bv-b-stand { max-width: 720px; margin: 0 auto; padding: 32px 16px 0; text-align: center; font-family: var(--font-head); font-size: 18px; line-height: 24px; color: var(--bl-copper); }
+  .bv-b-stand::before { content: ""; display: block; width: 48px; height: 2px; margin: 0 auto 20px; background: var(--bl-copper); }
+  .bv-b-body { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 24px; }
+  .bv-b-body :is(.blog-vi, .blog-en) > * { width: 100%; max-width: 720px; }
+  .bv-b-body :is(.blog-vi, .blog-en) > .blog-gal { max-width: 960px; }
+  .bv-b-body :is(.blog-vi, .blog-en) > p:first-of-type { display: flow-root; }
+  .bv-b-body :is(.blog-vi, .blog-en) > p:first-of-type::first-letter { float: left; font-family: var(--font-head); font-weight: 400; color: var(--bl-copper); font-size: 52px; line-height: 42px; padding: 4px 8px 0 0; }
+  .bv-b-body .blog-h { padding-top: 16px; }
+  .bv-b-body .blog-q { padding: 8px 0; background: transparent; border-left: 0; text-align: center; }
+  .bv-b-store { margin-top: 48px; padding-top: 48px; padding-bottom: 48px; }
+  .bv-b-store .blog-store { max-width: 800px; margin: 0 auto; }
+  .bv-b-foot { display: flex; flex-direction: column; gap: 24px; padding-top: 32px; padding-bottom: 48px; }
+  .bv-b-rel { padding: 40px 0 48px; }
+  .bv-b-rel h2 { padding-bottom: 24px; }
+  .bv-b-relgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 768px) {
+    .bv-b-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; padding-top: 16px; padding-bottom: 24px; }
+    .bv-b-cover { aspect-ratio: auto; height: 460px; }
+    .bv-b-cover-copy { gap: 16px; padding: 32px; }
+    .bv-b-cover-title { font-size: 32px; line-height: 40px; max-width: 760px; }
+    .bv-b-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; padding-top: 32px; }
+    .bv-b-grid > .bv-b-big { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+    .bv-b-grid > .bv-b-sm:nth-child(6n) { grid-column: 1 / -1; }
+    .bv-b-grid > .bv-b-sm:nth-child(6n) .bv-b-sm-ph { aspect-ratio: 16 / 9; }
+    .bv-b-big-copy { gap: 16px; padding: 32px; }
+    .bv-b-hero { aspect-ratio: auto; height: 460px; }
+    .bv-b-hero-copy { gap: 16px; padding: 32px; }
+    .bv-b-hero-title { font-size: 32px; line-height: 40px; max-width: 760px; }
+    .bv-b-stand { padding: 56px 24px 0; font-size: 24px; line-height: 32px; }
+    .bv-b-body { gap: 24px; padding-top: 48px; }
+    .bv-b-body :is(.blog-vi, .blog-en) > p:first-of-type::first-letter { font-size: 72px; line-height: 60px; padding: 6px 12px 0 0; }
+    .bv-b-store { margin-top: 72px; padding-top: 72px; padding-bottom: 72px; }
+    .bv-b-foot { max-width: 768px; padding-top: 56px; padding-bottom: 72px; }
+    .bv-b-rel { padding: 64px 0 80px; }
+    .bv-b-relgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) { .bv-b-relgrid > .bv-b-sm:nth-child(3) { display: none; } }
+  @media (min-width: 1024px) {
+    .bv-b-cover { height: 620px; }
+    .bv-b-cover-copy { padding: 40px 48px; }
+    .bv-b-cover-title { font-size: 40px; line-height: 50px; max-width: 880px; }
+    .bv-b-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 24px; }
+    .bv-b-grid > * { grid-column: span 4; }
+    .bv-b-grid > .bv-b-sm:nth-child(6n) { grid-column: span 4; }
+    .bv-b-grid > .bv-b-sm:nth-child(6n) .bv-b-sm-ph { aspect-ratio: 3 / 2; }
+    .bv-b-grid > .bv-b-big { grid-column: span 8; grid-row: span 2; aspect-ratio: auto; min-height: 560px; }
+    .bv-b-big-copy { padding: 40px; }
+    .bv-b-big-title { font-size: 32px; line-height: 40px; }
+    .bv-b-hero { height: 620px; }
+    .bv-b-hero-copy { padding: 40px 48px; }
+    .bv-b-hero-title { font-size: 40px; line-height: 50px; max-width: 880px; }
+    .bv-b-body :is(.blog-vi, .blog-en) > .blog-gal { max-width: 1100px; }
+    .bv-b-relgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* ══ C · THEO CHUYÊN MỤC ══ */
+  .bv-c-head { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; padding-bottom: 16px; }
+  .bv-c-lead { padding-top: 8px; padding-bottom: 32px; }
+  .bv-c-lead-btn { display: grid; width: 100%; }
+  .bv-c-lead-ph { aspect-ratio: 3 / 2; }
+  .bv-c-lead-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 16px 28px; }
+  .bv-c-sec { padding: 40px 0 44px; }
+  .bv-c-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; }
+  .bv-c-sec-t { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .bv-c-mark { flex: none; width: 4px; height: 24px; background: var(--bl-line); }
+  .bv-c-mark[data-bcat="brand"] { background: var(--bl-copper); }
+  .bv-c-mark[data-bcat="trend"] { background: var(--bl-espresso); }
+  .bv-c-sec-head .bv-link { flex: none; white-space: nowrap; }
+  .bv-c-rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 16px; padding-bottom: 4px; }
+  .bv-c-card { flex: 0 0 264px; display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-snap-align: start; }
+  .bv-c-card-ph { aspect-ratio: 3 / 2; }
+  .bv-c-card-title { transition: color .18s ease; }
+  .bv-c-card:hover .bv-c-card-title { color: var(--bl-copper); }
+  .bv-c-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 8px; }
+  /* bài */
+  .bv-c-art { display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; }
+  .bv-c-side { display: contents; }
+  .bv-c-meta { order: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .bv-c-main { order: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .bv-c-act { order: 2; display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }
+  .bv-c-title { display: flex; flex-direction: column; gap: 16px; }
+  .bv-c-stand { font-family: var(--font-head); font-size: 18px; line-height: 24px; color: var(--general-secondary-foreground); }
+  .bv-c-hero { margin: 0; background: var(--bl-sand); }
+  .bv-c-hero img { display: block; width: 100%; height: auto; max-height: 640px; object-fit: cover; }
+  .bv-c-body { display: flex; flex-direction: column; gap: 16px; }
+  .bv-c-body :is(.blog-vi, .blog-en) > * { width: 100%; }
+  .bv-c-body .blog-h { padding: 4px 0 4px 16px; border-left: 4px solid var(--bl-copper); }
+  .bv-c-body .blog-h::before { display: none; }
+  .bv-c-body .blog-q { background: #ffffff; border: 1px solid var(--bl-band); border-left: 4px solid var(--bl-copper); }
+  .bv-c-store { padding: 24px 16px; background: var(--bl-paper); --general-muted-foreground: #666666; }
+  .bv-c-store .blog-store { text-align: left; }
+  .bv-c-store .blog-store-col { align-items: flex-start; padding: 16px; background: #ffffff; border: 1px solid var(--bl-band); }
+  .bv-c-rel { padding: 40px 0 48px; }
+  @media (min-width: 768px) {
+    .bv-c-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; padding-top: 16px; padding-bottom: 24px; }
+    .bv-c-lead { padding-bottom: 40px; }
+    .bv-c-sec { padding: 56px 0 64px; }
+    .bv-c-sec-head { padding-bottom: 28px; }
+    .bv-c-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; overflow: visible; }
+    .bv-c-rail > .bv-c-card { flex: none; }
+    .bv-c-rail > .bv-c-card:nth-child(n+5) { display: none; }
+    .bv-c-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+    .bv-c-lead-copy { padding: 32px 32px 36px; gap: 16px; }
+    .bv-c-art { padding-bottom: 56px; }
+    .bv-c-main { gap: 32px; }
+    .bv-c-stand { font-size: 24px; line-height: 32px; }
+    .bv-c-body { gap: 24px; }
+    .bv-c-store { padding: 32px; }
+    .bv-c-rel { padding: 64px 0 72px; }
+  }
+  @media (min-width: 1024px) {
+    .bv-c-lead-btn { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .bv-c-lead-ph { aspect-ratio: auto; min-height: 440px; }
+    .bv-c-lead-copy { justify-content: center; padding: 48px; }
+    .bv-c-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bv-c-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bv-c-art { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 56px; align-items: start; padding-top: 24px; padding-bottom: 72px; }
+    .bv-c-side { display: block; position: sticky; top: 144px; padding: 24px; border: 1px solid var(--bl-band); }
+    .bv-c-meta { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid var(--bl-line); }
+    .bv-c-act { margin-top: 20px; padding-top: 0; }
+    .bv-c-act .bv-share { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .bv-c-main { max-width: 880px; }
+  }
+
+  /* ══ D · SỐ BÁO ══ */
+  .bv-d-head { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+  .bv-d .bv-tabs { gap: 4px 20px; }
+  .bv-d .bv-tab { height: 40px; color: var(--general-muted-foreground); }
+  .bv-d .bv-tab[aria-current]::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--bl-espresso); }
+  .bv-d-index { border-top: 1px solid var(--bl-line); }
+  .bv-d-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 88px; gap: 12px; align-items: start; width: 100%; padding: 20px 0; border-bottom: 1px solid var(--bl-band); }
+  .bv-d-no { padding-top: 2px; color: var(--general-muted-foreground); font-family: var(--font-head); font-weight: var(--li14-weight, 400); letter-spacing: var(--li14-ls, 1px); }   /* số thứ tự = Libre 14/20 ⇒ BỘ TYPO "LIBRE 14" (STYLE-RULES §1.1 mục 11): 400 · 1px — Figma gắn t-card-title nên đúng, code từng để 0,5px (11/12) */
+  .bv-d-row-copy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .bv-d-row-title { transition: color .18s ease; }
+  .bv-d-row:hover .bv-d-row-title { color: var(--bl-copper); }
+  .bv-d-thumb { aspect-ratio: 4 / 3; }
+  .bv-d-pv { display: none; }
+  .bv-d-pvi { display: none; }
+  .bv-d-pvi.is-on { display: block; }
+  .bv-d-pvph { aspect-ratio: 3 / 2; }
+  .bv-d-pvex { padding-top: 16px; }
+  /* bài */
+  .bv-d-spread { display: flex; flex-direction: column; gap: 24px; padding-bottom: 40px; }
+  .bv-d-sidehead-in { display: flex; flex-direction: column; gap: 16px; }
+  .bv-d-h1 { font-family: var(--font-head); font-weight: 400; font-size: 24px; line-height: 32px; }
+  .bv-d-act { display: none; }
+  .bv-d-content { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .bv-d-hero { margin: 0; background: var(--bl-sand); }
+  .bv-d-hero img { display: block; width: 100%; height: auto; max-height: 640px; object-fit: cover; }
+  .bv-d-body { display: flex; flex-direction: column; gap: 16px; }
+  .bv-d-body :is(.blog-vi, .blog-en) > * { width: 100%; }
+  .bv-d-body :is(.blog-vi, .blog-en) > :not(.blog-gal) { max-width: 680px; }
+  .bv-d-body .blog-h { padding-top: 16px; border-top: 1px solid var(--bl-line); }
+  .bv-d-body .blog-h::before { display: none; }
+  .bv-d-body .blog-q { padding: 0 0 0 24px; background: transparent; border-left: 1px solid var(--bl-espresso); color: var(--general-foreground); }
+  .bv-d-body .blog-q::before { display: none; }
+  .bv-d-store { padding-top: 24px; border-top: 1px solid var(--bl-line); }
+  .bv-d-store .blog-store { text-align: left; }
+  .bv-d-store .blog-store-col { align-items: flex-start; }
+  .bv-d-foot { display: flex; flex-direction: column; gap: 24px; }
+  .bv-d-rel { padding: 32px 0 48px; }
+  .bv-d-rel h2 { padding-bottom: 16px; }
+  @media (min-width: 768px) {
+    .bv-d-head { padding-top: 16px; padding-bottom: 16px; }
+    .bv-h1x { font-size: 48px; line-height: 56px; }
+    .bv-d-row { grid-template-columns: 40px minmax(0, 1fr) 160px; gap: 24px; padding: 28px 0; }
+    .bv-d-spread { padding-bottom: 56px; }
+    .bv-d-h1 { font-size: 32px; line-height: 40px; }
+    .bv-d-content { gap: 32px; }
+    .bv-d-body { gap: 24px; }
+    .bv-d-rel { padding: 48px 0 72px; }
+  }
+  @media (min-width: 1024px) {
+    .bv-d-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start; }
+    .bv-d-head { padding-bottom: 24px; }
+    .bv-d .bv-tabs { flex-wrap: wrap; overflow: visible; }
+    .bv-d-row { grid-template-columns: 56px minmax(0, 1fr); gap: 24px; padding: 28px 0; }
+    .bv-d-thumb { display: none; }
+    .bv-d-row.is-on .bv-d-row-title, .bv-d-row:hover .bv-d-row-title { color: var(--bl-copper); }
+    .bv-d-row.is-on .bv-d-no { color: var(--general-foreground); }
+    .bv-d-pv { display: block; position: sticky; top: 144px; padding-top: 24px; }
+    .bv-d-spread { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; padding-top: 32px; padding-bottom: 80px; }
+    .bv-d-sidehead { position: sticky; top: 144px; align-self: start; }
+    .bv-d-h1 { font-size: 40px; line-height: 50px; }
+    .bv-d-act { display: flex; flex-direction: column; gap: 24px; margin-top: 8px; }
+    .bv-d-foot { display: none; }
+    .bv-d-index--rel .bv-d-row { grid-template-columns: 56px minmax(0, 1fr) 200px; }
+    .bv-d-index--rel .bv-d-thumb { display: block; }
+  }
+  /* BLOG-VER:CSS:END */
+
+  /* CONTACT-VER:CSS:BEGIN */
+  /* ── TRANG LIÊN HỆ · 4 PHƯƠNG ÁN (12/12/2026) — KHAI GIỐNG HỆT ở 2 file ──
+     User: "dựng trang liên hệ luôn đi. cho tôi 4 phương án". Mỗi phương án = bộ lớp .cv-{a|b|c|d}-*; phần dùng chung = .cv-* (khung, tiêu đề, hàng thông tin, ô nhập, nút, màn "đã gửi").
+     Viết MOBILE-FIRST: đổi bố cục ở 768 (tablet) và 1024 (desktop); index.html chỉ chạy < 768, desktop.html chạy ≥ 768 nên cùng một khối CSS đúng cho cả hai.
+     Màu: CHỈ thang pampas (50 #f5f2ed · 150 #eae4da · 200 #e0d7c8 · 300 #ccbca5 · 700 #81604d · 900 #564238 · 950 #2e211c) qua biến --cv-* của .cv; mực chữ lấy từ --general-*. Mảng tối (B) đảo 3 biến mực sang kem / cát như .blog-band--dark.
+     Luật giữ nguyên: bo 0 cho thẻ / ô chủ đề (ô nhập vẫn rounded-xs của component field), không bóng, kẻ 1px (vạch 2px chỉ làm dấu "đang chọn"), không chữ hoa, Libre cho tiêu đề (t-display-title 24/32 · t-section-title 18/24 · t-block-title 16/24 · 32/40 · 40/50), Inter cho chữ chạy.
+     ⚠ Bộ da skin-mt quét MỌI độ đậm về 400 (STYLE-RULES §1.1) — khối này KHÔNG dùng 500; nút dùng đúng markup nút của Blog (font-semibold btn-p / font-medium btn-o). */
+  .cv { --cv-paper: #f5f2ed; --cv-band: #eae4da; --cv-sand: #e0d7c8; --cv-line: #ccbca5; --cv-copper: #81604d; --cv-bronze: #564238; --cv-espresso: #2e211c; }
+  .cv-frame { width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: 16px; padding-right: 16px; }
+  .cv-ic { flex: none; display: block; }
+  .cv-h1 { font-family: var(--font-head); font-weight: 400; font-size: 32px; line-height: 40px; color: var(--general-foreground); }
+  .cv-head { display: flex; flex-direction: column; gap: 12px; padding-top: 32px; padding-bottom: 24px; }
+  .cv-lead { max-width: 560px; color: var(--general-secondary-foreground); }
+  .cv-sec { font-family: var(--font-head); font-weight: 400; font-size: 18px; line-height: 24px; color: var(--general-foreground); }
+  .cv-k { color: var(--general-muted-foreground); }
+  .cv-v { color: var(--general-foreground); }
+  .cv-lnk { color: var(--general-foreground); text-decoration: underline; text-underline-offset: 4px; transition: color .18s ease; }
+  .cv-lnk:hover { color: var(--cv-copper); }
+  .cv-lnk:focus-visible, .cv-go:focus-visible, .cv-topic:focus-visible, .cv-card:focus-visible { outline: 2px solid var(--cv-copper); outline-offset: 2px; }
+  /* Hàng "nhãn → giá trị" xếp dọc, ngăn bằng kẻ 1px. */
+  .cv-dl { display: flex; flex-direction: column; border-bottom: 1px solid var(--general-border); }
+  .cv-row { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-top: 1px solid var(--general-border); }
+  .cv-row > .cv-v { word-break: break-word; }
+  /* Hàng lối tắt: chữ trái · mũi tên phải, cao tối thiểu 56 (vùng chạm ≥ 44). */
+  .cv-go { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; padding: 0; text-align: left; color: var(--general-foreground); border-top: 1px solid var(--general-border); transition: color .18s ease; }
+  .cv-go:hover { color: var(--cv-copper); }
+  .cv-golist { display: flex; flex-direction: column; border-bottom: 1px solid var(--general-border); }
+  /* Form */
+  .cv-form { display: flex; flex-direction: column; gap: 24px; }
+  .cv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cv-fld { position: relative; min-width: 0; }
+  .cv-fld textarea { min-height: 128px; }
+  .cv-actions { display: flex; flex-direction: column; gap: 16px; }
+  .cv-submit { width: 100%; }
+  .cv-done { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 32px 0; }
+  .cv-done-ic { color: var(--general-muted-foreground); }
+  .cv-done p { max-width: 480px; color: var(--general-secondary-foreground); }
+  /* ══ A · HAI CỘT: FORM TRƯỚC, THÔNG TIN BÊN CẠNH ══ */
+  .cv-a-grid { display: flex; flex-direction: column; gap: 40px; padding-bottom: 48px; }
+  .cv-a-main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .cv-a-aside { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  .cv-a-quick { display: flex; flex-direction: column; gap: 8px; }
+  /* ══ B · HOTLINE TRƯỚC (băng tối) ══ */
+  .cv-b-hero { background: var(--cv-espresso); color: var(--cv-paper); --general-foreground: var(--cv-paper); --general-secondary-foreground: var(--cv-sand); --general-muted-foreground: var(--cv-line); --general-border: rgba(204, 188, 165, .32); }
+  .cv-b-hero-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 40px; padding-bottom: 40px; }
+  .cv-b-call { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; min-width: 0; }
+  .cv-b-num { font-family: var(--font-head); font-weight: 400; font-size: 40px; line-height: 50px; color: var(--cv-paper); letter-spacing: 0; }
+  .cv-b-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .cv-btn-light, .cv-btn-ghost { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 32px; border-radius: 2px; text-align: center; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+  .cv-btn-light { background: var(--cv-paper); color: var(--cv-espresso); border: 1px solid var(--cv-paper); }
+  .cv-btn-light:hover { background: var(--cv-band); border-color: var(--cv-band); }
+  .cv-btn-ghost { color: var(--cv-paper); border: 1px solid var(--cv-line); }
+  .cv-btn-ghost:hover { background: rgba(245, 242, 237, .1); }
+  .cv-btn-light:focus-visible, .cv-btn-ghost:focus-visible { outline: 2px solid var(--cv-sand); outline-offset: 2px; }
+  .cv-b-form { display: flex; flex-direction: column; gap: 24px; padding-top: 40px; padding-bottom: 48px; max-width: 720px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+  .cv-b-more { display: flex; flex-direction: column; padding-bottom: 48px; max-width: 720px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+  /* ══ C · CHỌN CHỦ ĐỀ TRƯỚC ══ */
+  .cv-c-grid { display: flex; flex-direction: column; gap: 32px; padding-bottom: 48px; }
+  .cv-c-pick { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .cv-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cv-topic { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 96px; padding: 16px; text-align: left; border: 1px solid var(--cv-line); background: #ffffff; color: var(--general-foreground); transition: background .18s ease, border-color .18s ease; }
+  .cv-topic:hover { background: var(--cv-paper); }
+  .cv-topic.is-on { background: var(--cv-paper); border-color: var(--cv-espresso); }
+  .cv-topic-ic { color: var(--general-secondary-foreground); }
+  .cv-topic.is-on .cv-topic-ic { color: var(--cv-espresso); }
+  .cv-c-panel { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px 16px; background: var(--cv-paper); scroll-margin-top: 64px; }
+  .cv-c-now { display: flex; flex-direction: column; gap: 4px; padding-bottom: 16px; border-bottom: 1px solid var(--cv-line); }
+  .cv-hint { color: var(--general-secondary-foreground); }
+  .cv-hint:empty { display: none; }
+  .cv-c-contact { display: flex; flex-direction: column; gap: 8px; }
+  /* ══ D · TRUNG TÂM HỖ TRỢ: TỰ PHỤC VỤ TRƯỚC ══ */
+  .cv-d-cards { display: flex; flex-direction: column; border-top: 1px solid var(--general-border); }
+  .cv-card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px 0; text-align: left; border-bottom: 1px solid var(--general-border); color: var(--general-foreground); transition: color .18s ease; }
+  .cv-card:hover .cv-card-t { color: var(--cv-copper); }
+  .cv-card-ic { color: var(--general-secondary-foreground); }
+  .cv-card-tx { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+  .cv-card-arrow { color: var(--general-primary); }
+  .cv-d-band { background: var(--cv-paper); }
+  .cv-d-band-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 40px; padding-bottom: 48px; }
+  .cv-d-info { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .cv-d-info .cv-dl, .cv-d-info .cv-row { border-color: var(--cv-line); }
+  .cv-d-form { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .cv-d-gap { height: 48px; }
+  @media (min-width: 768px) {
+    .cv-frame { padding-left: 24px; padding-right: 24px; }
+    .cv-h1 { font-size: 40px; line-height: 50px; }
+    .cv-head { padding-top: 48px; padding-bottom: 32px; }
+    .cv-grid.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .cv-grid.is-2 > .cv-span { grid-column: 1 / -1; }
+    .cv-actions { flex-direction: row; align-items: center; }
+    .cv-submit { width: fit-content; }
+    .cv-b-btns { flex-direction: row; width: auto; }
+    .cv-b-hero-in { padding-top: 56px; padding-bottom: 56px; }
+    .cv-topics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .cv-d-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+    .cv-d-band-in { padding-top: 48px; padding-bottom: 64px; }
+    .cv-c-panel { padding: 32px 24px; scroll-margin-top: 144px; }
+  }
+  @media (min-width: 1024px) {
+    .cv-a-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 80px; padding-bottom: 80px; align-items: start; }
+    /* Cột thông tin dính khi cuộn: thanh điều hướng desktop cao 161px, dính ở top −32px ⇒ che 129px. */
+    .cv-a-aside { position: sticky; top: 144px; }
+    .cv-b-hero-in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 80px; align-items: end; padding-top: 80px; padding-bottom: 80px; }
+    .cv-b-form { padding-top: 64px; padding-bottom: 64px; }
+    .cv-b-more { padding-bottom: 80px; }
+    .cv-c-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 64px; align-items: start; padding-bottom: 80px; }
+    .cv-topics { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--general-border); }
+    .cv-topic { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; min-height: 56px; padding: 0 16px; border: 0; border-top: 1px solid var(--general-border); background: transparent; }
+    .cv-topic.is-on { background: var(--cv-paper); }
+    .cv-topic.is-on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--cv-espresso); }
+    .cv-c-panel { position: sticky; top: 144px; padding: 40px; }
+    .cv-d-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; border-top: 0; }
+    .cv-card { flex-direction: column; align-items: flex-start; gap: 24px; padding: 24px 0; border-top: 1px solid var(--general-border); border-bottom: 0; }
+    .cv-card-tx { flex: 1 1 auto; }
+    .cv-card-arrow { margin-top: auto; }
+    .cv-d-band-in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 80px; padding-top: 64px; padding-bottom: 80px; }
+  }
+  /* CONTACT-VER:CSS:END */
+
   /* ── Confetti: ĐÃ GỠ 05/10/2026 (user: "bỏ cái hiệu ứng pháo hoa khi đặt xong đơn hàng") — cùng host #confettiHost + hàm confetti() + lệnh gọi ở go(); bản cũ nguyên văn: _notes/GO-PHAO-HOA-HOAN-TAT-2026-10-05.md ── */
   /* Màn Hoàn tất desktop (03/10/2026): chỉ còn MỘT nút chính nên không kéo hết cột 512 — rộng tối đa 320 như nút của form. */
   .done-cta { max-width: 320px; }
@@ -11438,6 +11888,20 @@ const DK_NAV_CATS = [
   { label:'Pre-loved'                   },
 ];
 
+/* 14/12/2026 (user gửi sheet "Menu sale", dặn "dùng 3 cột này, có cả tiếng Anh lẫn tiếng Việt, tên hãng VI có sao EN có vậy") — MEGA PANEL "KHUYẾN MÃI" của Nam / Nữ.
+   Trước đó "Khuyến mãi" là link phẳng (không panel). Nay có 3 cột: Danh mục · Thương hiệu · Ưu đãi (+ 1 hình dọc ở cột 4 như mọi panel 3 cột).
+   Làm đẹp GIỮ link phẳng (sheet chỉ có danh mục thời trang). Nhãn VI nằm ở đây; EN: khoá I18N toàn cục như mọi panel, RIÊNG 5 chữ mà sheet cho khác khoá toàn cục thì
+   nằm ở DK_SALE_EN (cơ chế data-en, chỉ ảnh hưởng panel này): Danh mục → Shop by category (khoá toàn cục: Category) · Thương hiệu → Brands (Brand) · Ưu đãi → Special offers (Offer) · Tất cả thương hiệu → All Brands (All brands).
+   5 danh mục + "Footwear" + "Jewelry" đã khớp sheet nhờ khoá toàn cục. Sheet gõ "Jelwery" — đã sửa thành "Jewelry" (đúng bản EN đang có của 'Trang sức'). Hai cột tiêu đề của sheet (BRANDS / THƯƠNG HIỆU) ghi ngược ngôn ngữ — hiểu theo lời user.
+   Đích bấm: Danh mục & Ưu đãi → PLP danh mục, crumbs [ngành, 'Khuyến mãi'] (cùng cách panel "Sản phẩm mới" → subheader vẫn sáng "Khuyến mãi"); từng hãng → trang hãng;
+   "Tất cả thương hiệu" → PLP "Khuyến mãi" của ngành. (Demo chưa lọc theo giảm giá: PLP danh mục đang trả cả hàng của ngành — như mọi link mega khác.) Chỉ desktop.html. */
+const DK_SALE_COLS = [
+  { title:'Danh mục',    kind:'cat',   items:['Quần áo','Giày dép','Túi xách','Phụ kiện','Trang sức'] },
+  { title:'Thương hiệu', kind:'brand', items:['Tất cả thương hiệu', { brand:'Ferragamo' }, { brand:'TUMI' }, { brand:'Versace' }] },
+  { title:'Ưu đãi',      kind:'offer', items:['Mua thêm giảm thêm','Online Exclusive Sale'] },
+];
+const DK_SALE_EN = { 'Danh mục':'Shop by category', 'Thương hiệu':'Brands', 'Ưu đãi':'Special offers', 'Tất cả thương hiệu':'All Brands' };
+
 /* Subheader ĐỔI THEO DEPT đang chọn — tương đương việc bấm tab Nam/Nữ/Làm đẹp
    ở menu mobile. Ngành thời trang (Nam/Nữ) dùng bộ danh mục cố định phía trên;
    ngành Làm đẹp sinh thẳng từ MENU_DATA['Làm đẹp'].cats nên 2 bản luôn khớp
@@ -11471,7 +11935,10 @@ const dkCatAttrs = (title, crumbs = []) =>
    với cột `desc` của COOKIE_CATS — giữ data, không render.
    Không mất đường đi nào: chính nút danh mục ở subheader đã trỏ tới PLP cấp đó,
    và ảnh teaser cột 4 cũng trỏ về `item.label`. */
-function dkMegaCol(title, allLabel, allAttrs, items, itemAttrs) {
+function dkMegaCol(title, allLabel, allAttrs, items, itemAttrs, en = {}) {
+  /* 14/12/2026 — `en` = bản EN THEO NGỮ CẢNH {chữ VI: chữ EN} cho riêng cột này (cơ chế `data-en` của applyLang): dùng khi khoá VI toàn cục
+     đã có bản EN khác (vd 'Danh mục' → Category) mà sheet của khách cho chữ khác cho CHÍNH panel này (panel Khuyến mãi: 'Danh mục' → Shop by category). Mặc định rỗng = đi theo I18N như cũ. */
+  const enAt = t => (en && en[t]) ? ` data-en="${en[t]}" data-i18n-skip` : '';
   /* CẢ PANEL MỘT CỠ 14 (chốt 18/08/2026, yêu cầu user) — đè quyết định 17/08
      từng cho đường dẫn lên 16: tiêu đề nhóm và đường dẫn nay cùng 14, phân cấp
      lo bằng WEIGHT + MÀU chứ không bằng cỡ chữ. Nhãn teaser cột 4 vốn đã 14.
@@ -11488,12 +11955,12 @@ function dkMegaCol(title, allLabel, allAttrs, items, itemAttrs) {
          Đây là NGOẠI LỆ có chủ ý của quy ước "không dùng uppercase" (yêu cầu
          user 17/08/2026) — chỉ áp cho nhãn nhóm trong mega panel.
          Giữ tracking .08em cho chữ hoa đỡ bí. */
-      ? `<p class="t-multiline font-semibold tracking-[0.08em] uppercase text-secondary-foreground" style="padding-bottom:10px">${title}</p>`
+      ? `<p class="t-multiline font-semibold tracking-[0.08em] uppercase text-secondary-foreground" style="padding-bottom:10px"${enAt(title)}>${title}</p>`
       /* Cột không có tiêu đề (2 cột thương hiệu sau) vẫn phải chừa ĐÚNG khối
          tiêu đề để dòng chữ đầu thẳng hàng với các cột khác — dùng lại chính
          class ở trên nên sửa nhịp 1 chỗ là cả 2 nhánh đi theo. */
       : `<p class="t-multiline" style="padding-bottom:10px" aria-hidden="true">&nbsp;</p>`}
-    ${items.map(it => `<button ${itemAttrs(it)} class="${link}">${it && it.brand ? it.brand : it}</button>`).join('')}
+    ${items.map(it => { const t = it && it.brand ? it.brand : it; return `<button ${itemAttrs(it)} class="${link}"${enAt(t)}>${t}</button>`; }).join('')}
   </div>`;
 }
 
@@ -11627,6 +12094,18 @@ function dkMegaPanel(item, id) {
       dkMegaCol(sub.title, sub.all, dkCatAttrs(sub.all, ['Làm đẹp', sub.title]),
         sub.items, it => dkCatAttrs(it, ['Làm đẹp', sub.title]))
     ).join('');
+  } else if (item.sale && !item.dept) {
+    /* 14/12/2026 — panel Khuyến mãi của Nam / Nữ (data ở DK_SALE_COLS). Làm đẹp mang item.dept ⇒ không vào nhánh này, vẫn link phẳng.
+       3 cột chữ ⇒ ncols = 3: hình dọc ở cột 4 (dkMegaImages). */
+    const dept = dkDept === 'Nữ' ? 'Nữ' : 'Nam';
+    ncols = DK_SALE_COLS.length;
+    cols = DK_SALE_COLS.map(c => dkMegaCol(c.title, '', '', c.items, it => {
+      if (c.kind === 'brand') {
+        // chữ "Tất cả thương hiệu" (chuỗi) → PLP Khuyến mãi của ngành; từng hãng ({brand}) → trang hãng
+        return it && it.brand ? `data-nav="plp" data-plp-brand="${it.brand}"` : dkCatAttrs('Khuyến mãi', [dept]);
+      }
+      return dkCatAttrs(it, [dept, 'Khuyến mãi']);
+    }, DK_SALE_EN)).join('');
   } else if (item.sub || item.cat) {
     /* 29/09/2026 — MỘT NGÀNH MỘT PANEL, cột cắt theo {header} trong data (thứ tự cột = thứ tự nhóm
        trong data; thời trang: Danh mục · Khám phá · Thương hiệu nổi bật từ 26/10, xem
@@ -11885,6 +12364,8 @@ const FOOTER_ROUTES = {
   'Danh sách cửa hàng':      'stores',
   /* 07/12/2026 (user: "đây là brief nội dung cho trang about us nhé, hãy dựng cho tôi") — link "Thông tin về DAFC" (cột Liên hệ với chúng tôi) nay mở màn `about`. */
   'Thông tin về DAFC':       'about',
+  /* 12/12/2026 (user: "dựng trang liên hệ luôn đi. cho tôi 4 phương án") — link "Liên hệ" (cột Liên hệ với chúng tôi) nay mở màn `contact`. CONTACT-VER:HOOK */
+  'Liên hệ':                 'contact',
 };
 
 /* 13/10/2026 (lệnh user "làm theo đề xuất của bạn", câu hỏi chân trang): TẤT CẢ link chân trang cùng #404040
@@ -15716,6 +16197,7 @@ const blogLatest = (n = 5) => BLOG_POSTS.slice(0, n);
 const blogCatLabel = k => (BLOG_CATS.find(c => c[0] === k) || [k, k])[1];
 let blogCur = '';     // bài đang mở ở màn blogDetail (như pdpIdx / currentOrder)
 let blogCat = '';     // mục đang lọc ở màn blog ('' = Tất cả) — nhớ qua điều hướng như plpSort
+let blogVer = 'cur';   // BLOG-VER:HOOK (11/12/2026): phương án trang Blog — 'cur' | 'a' | 'b' | 'c' | 'd', xem khối BLOG · 4 PHƯƠNG ÁN
 let blogShown = 0;    // số bài đã đổ THÊM bằng "Xem thêm" (0 = mới vào)
 const blogList = () => (blogCat ? BLOG_POSTS.filter(p => p.cats.includes(blogCat)) : BLOG_POSTS);
 /* Bài liên quan: cùng chuyên mục trước, rồi tới bài mới nhất còn lại; không gồm chính nó. */
@@ -19467,6 +19949,7 @@ const blogCard = (p, extra = '') => `
       </button>`;
 
 function screenBLOG() {
+  if (blogVer !== 'cur' && bvOk(blogVer)) return bvList();   // BLOG-VER:HOOK
   const list = blogList();
   const [lead, ...rest] = list;
   const shown = Math.min(rest.length, BLOG_STEP + blogShown);
@@ -19508,6 +19991,7 @@ function screenBLOG() {
 }
 
 function screenBLOGDETAIL() {
+  if (blogVer !== 'cur' && bvOk(blogVer)) return bvDetail();   // BLOG-VER:HOOK
   const p = blogPost(blogCur);
   const brand = blogBrandAttrs(p);
   const hasStore = !!(p.vi.store || p.en.store);
@@ -19552,6 +20036,7 @@ function screenBLOGDETAIL() {
 
 /* Nối nút của 2 trang Blog + thẻ Blog trang chủ. Bài mở từ bài (liên quan) cần `force` — xem ghi chú đầu khối. */
 function wireBlog(root) {
+  bvWire(root);   // BLOG-VER:HOOK (phương án D: xem trước khi rê chuột)
   root.querySelectorAll('[data-blog]').forEach(el => el.addEventListener('click', e => {
     e.stopPropagation();
     blogCur = el.dataset.blog;
@@ -19568,6 +20053,401 @@ function wireBlog(root) {
     go('blog', { force: true, back: true });
   }));
 }
+
+/* BLOG-VER:JS:BEGIN */
+/* ── BLOG · 4 PHƯƠNG ÁN THIẾT KẾ (11/12/2026) — KHAI GIỐNG HỆT ở index.html và desktop.html ─────────────────────────────────────
+   User 11/12/2026: "cái bộ trang blog á, tạo cho tôi 4 phương án nhé". Bộ trang = danh sách Blog + bài Blog detail, ở CẢ 2 khổ.
+   `blogVer`: 'cur' = bản hiện tại (MẶC ĐỊNH, nguyên văn, không đổi) | 'a' Báo in | 'b' Bìa tạp chí | 'c' Theo chuyên mục | 'd' Số báo.
+   Đổi bằng bánh răng → nhóm "Trang Blog" (data-blogver) hoặc tham số ctx {v} của hash. screenBLOG / screenBLOGDETAIL gọi bvList() / bvDetail() khi blogVer ≠ 'cur'.
+   DÙNG CHUNG với bản hiện tại: blog-data.js (chữ + ảnh), blogList() / blogCat / blogShown / BLOG_STEP (lọc + phân trang), blogImg · blogTwin · blogBodyHTML · blogStoreHTML,
+   wireBlog (data-blog · data-blog-cat · data-blog-more). Mỗi phương án chỉ đổi BỐ CỤC + MẶT PHẲNG (lớp .bv-*): KHÔNG thêm chuỗi chữ mới (mọi nhãn đã có khoá i18n), KHÔNG màu mới (thang pampas qua biến --bl-* của .blog-root).
+   Khổ: CSS viết mobile-first, đổi bố cục ở 768 và 1024 (index.html chỉ chạy < 768, desktop.html chạy ≥ 768); khác biệt DUY NHẤT theo file là RESP.isDesktop chọn bậc chữ tiêu đề. */
+const BV_VERS = ['cur', 'a', 'b', 'c', 'd'];
+const bvOk = v => BV_VERS.includes(v);
+const bvCount = c => (c ? BLOG_POSTS.filter(p => p.cats.includes(c)).length : BLOG_POSTS.length);
+const bvKick = p => `<span class="bv-kick t-single" data-bcat="${p.cats[0]}">${blogCatLabel(p.cats[0])}</span>`;
+const bvChip = p => `<span class="bv-chip t-single">${blogCatLabel(p.cats[0])}</span>`;
+const bvDate = (p, cls = 'text-muted-foreground') => `<span class="t-single ${cls}">${p.date}</span>`;
+const bvPh = (p, cls, sizes, eager) => `<div class="bv-ph ${cls}">${blogImg(p.img, { sizes, cls: 'transition-transform duration-500 group-hover:scale-[1.04]', alt: p.title[0], eager: !!eager })}</div>`;
+const bvBody = (p, D) => blogTwin(l => blogBodyHTML(p, l, D));
+const bvStore = p => ((p.vi.store || p.en.store) ? blogTwin(l => blogStoreHTML(p, l)) : '');
+const bvTabs = (cls, counts) => `
+  <div data-tabs-center="blog" class="bv-tabs ${cls} drag-x no-scrollbar rise">
+    ${['', ...BLOG_CATS.map(c => c[0])].map(c => `<button data-blog-cat="${c}"${c === blogCat ? ' aria-current="true"' : ''} class="bv-tab t-lead press">${c ? blogCatLabel(c) : 'Tất cả'}${counts ? `<span class="bv-n t-single">${bvCount(c)}</span>` : ''}</button>`).join('')}
+  </div>`;
+/* "Xem thêm" + dòng đếm: y hệt bản hiện tại (BLOG_STEP = 6 bài một lần; `shown` = số bài đang hiện NGOÀI bài mới nhất). */
+const bvMore = (list, shown) => (list.length - 1 > BLOG_STEP ? `
+  <div class="blog-more">
+    <p class="t-single text-muted-foreground">Đang xem ${shown + 1} / ${list.length} bài viết</p>
+    ${list.length - 1 - shown > 0 ? `<button data-blog-more class="t-multiline h-12 px-8 rounded-xs border border-border font-medium text-foreground btn-o press">Xem thêm</button>` : ''}
+  </div>` : '');
+const bvShare = () => `
+  <div class="bv-share">
+    <p class="t-single text-muted-foreground">Chia sẻ</p>
+    <div class="bv-share-btns">
+      <button data-toast="Chia sẻ qua Facebook" aria-label="Facebook" class="press">${I.fb}</button>
+      <button data-toast="Chia sẻ qua Zalo" aria-label="Zalo" class="press">${I.zalo}</button>
+      <button data-toast="Đã sao chép liên kết" data-toast-kind="ok" class="t-single text-foreground underline underline-offset-2 press">Sao chép liên kết</button>
+    </div>
+  </div>`;
+const bvBrandBtn = p => { const a = blogBrandAttrs(p); return a ? `<button ${a} class="bv-cta t-multiline h-12 px-8 rounded-xs bg-primary text-primary-foreground font-semibold btn-p press">Xem thương hiệu</button>` : ''; };
+const bvCrumbsList = () => blogCrumbs([['Trang chủ', 'home'], ['Blog', '']]);
+const bvCrumbsPost = p => blogCrumbs([['Trang chủ', 'home'], ['Blog', 'blog'], [p.title[0], '']]);
+
+/* ══ A · BÁO IN — chữ dẫn đầu, kẻ mảnh, gần như không màu ═════════════════════════════════════════════════════════════════════
+   Danh sách: tên trang + tab gạch chân → bài mới nhất (ảnh 3:2 + chữ) → HÀNG bài (ngày + chuyên mục · tiêu đề + tóm tắt · ảnh nhỏ 4:3) ngăn bằng kẻ.
+   Bài: cột "byline" bên trái (chuyên mục · ngày · hãng · nút · chia sẻ, dính khi cuộn) + cột đọc 880 (tiêu đề trái · tóm tắt · ảnh gốc · thân bài · khối cửa hàng khung viền) → 3 hàng liên quan. */
+const bvARow = (p, D) => `
+  <button data-blog="${p.id}" class="bv-a-row press group text-left">
+    <div class="bv-a-row-meta">${bvKick(p)}${bvDate(p)}</div>
+    <div class="bv-a-row-copy">
+      <p class="bv-a-row-title ${D ? 't-display-title' : 't-lead'} hm-story-title font-light text-foreground">${blogEsc(p.title[0])}</p>
+      <p class="bv-a-row-ex t-lead blog-clamp-2 text-secondary-foreground">${blogEsc(p.excerpt[0])}</p>
+    </div>
+    ${bvPh(p, 'bv-a-thumb', '(min-width: 1024px) 264px, (min-width: 768px) 200px, 112px')}
+  </button>`;
+function bvAList(list) {
+  const D = RESP.isDesktop, [lead, ...rest] = list;
+  const shown = Math.min(rest.length, BLOG_STEP + blogShown);
+  return `
+  <div class="w-full blog-root bv bv-a" data-scroller>
+    ${navBar()}
+    <div class="bv-frame">
+      ${bvCrumbsList()}
+      <header class="bv-a-head bv-pad">
+        <h1 class="bv-h1 text-foreground rise">Blog</h1>
+        ${bvTabs('bv-a-tabs', true)}
+      </header>
+      ${lead ? `
+      <section class="bv-a-lead bv-pad">
+        <p class="blog-label t-single text-muted-foreground">Cập nhật gần nhất</p>
+        <button data-blog="${lead.id}" class="bv-a-lead-btn press group text-left">
+          ${bvPh(lead, 'bv-a-lead-ph', '(min-width: 1024px) 800px, 100vw', true)}
+          <div class="bv-a-lead-copy">
+            <div class="bv-meta">${bvKick(lead)}${bvDate(lead)}</div>
+            <p class="bv-t-xl hm-story-title font-light text-foreground">${blogEsc(lead.title[0])}</p>
+            <p class="t-lead blog-clamp-6 text-secondary-foreground">${blogEsc(lead.excerpt[0])}</p>
+            <span class="bv-link t-multiline">Tiếp tục đọc</span>
+          </div>
+        </button>
+      </section>` : ''}
+      <section class="bv-a-list bv-pad">${rest.slice(0, shown).map(p => bvARow(p, D)).join('')}</section>
+      ${bvMore(list, shown)}
+    </div>
+    ${footer()}
+  </div>`;
+}
+function bvADetail(p) {
+  const D = RESP.isDesktop, cta = bvBrandBtn(p), store = bvStore(p);
+  return `
+  <div class="w-full blog-root bv bv-a" data-scroller>
+    ${navBar()}
+    <article class="bv-frame">
+      ${bvCrumbsPost(p)}
+      <div class="bv-a-art bv-pad">
+        <aside class="bv-a-by">
+          <div class="bv-a-by-in">
+            ${bvKick(p)}
+            ${bvDate(p)}
+            ${p.brand ? `<span class="t-single text-secondary-foreground">${blogEsc(p.brand)}</span>` : ''}
+            <div class="bv-a-by-act">${cta}${bvShare()}</div>
+          </div>
+        </aside>
+        <div class="bv-a-main">
+          <header class="bv-a-title rise">
+            <h1 class="bv-h1 text-foreground" style="text-wrap:balance">${blogEsc(p.title[0])}</h1>
+            <p class="bv-a-stand font-light">${blogEsc(p.excerpt[0])}</p>
+          </header>
+          <figure class="bv-a-hero">${blogImg(p.img, { sizes: '(min-width: 1440px) 880px, 100vw', alt: p.title[0], eager: true })}</figure>
+          <div class="bv-a-body">${bvBody(p, D)}</div>
+          ${store ? `<section class="bv-a-store blog-band blog-band--paper">${store}</section>` : ''}
+          <div class="bv-a-foot">${cta}${bvShare()}</div>
+        </div>
+      </div>
+    </article>
+    <section class="bv-frame bv-pad bv-a-rel">
+      <h2 class="t-display-title font-light text-foreground">Bài viết liên quan</h2>
+      <div class="bv-a-list">${blogRelated(p, 3).map(r => bvARow(r, D)).join('')}</div>
+    </section>
+    ${footer()}
+  </div>`;
+}
+
+/* ══ B · BÌA TẠP CHÍ — ảnh làm chủ: bìa lớn phủ chữ + lưới mosaic (cứ 6 bài: 1 ô lớn + 5 ô nhỏ) ══════════════════════════════
+   Chữ trên ảnh đứng trên lớp phủ đen (veil như .hm-cat-scrim / .gender-tile-veil). Nền kem; chip chuyên mục trắng trên ảnh.
+   Bài: ảnh bìa phủ chữ (tiêu đề trắng) → tóm tắt đồng canh giữa → thân bài 720 (ảnh đôi rộng hơn) → khối cửa hàng nền đậm → bài liên quan. */
+const bvBBig = p => `
+  <button data-blog="${p.id}" class="bv-b-big bv-over press group text-left">
+    ${bvPh(p, 'bv-b-big-ph', '(min-width: 1024px) 920px, (min-width: 768px) 720px, 100vw')}
+    <div class="bv-b-big-copy">
+      ${bvChip(p)}
+      <p class="bv-b-big-title hm-story-title font-light bv-on-img">${blogEsc(p.title[0])}</p>
+      <span class="t-single bv-on-img">${p.date}</span>
+    </div>
+  </button>`;
+const bvBSmall = p => `
+  <button data-blog="${p.id}" class="bv-b-sm press group text-left">
+    ${bvPh(p, 'bv-b-sm-ph', '(min-width: 1024px) 450px, (min-width: 768px) 360px, 100vw')}
+    <div class="bv-b-sm-body">
+      <div class="bv-meta">${bvKick(p)}${bvDate(p)}</div>
+      <p class="bv-b-sm-title t-section-title hm-story-title font-light blog-clamp-3 text-foreground">${blogEsc(p.title[0])}</p>
+    </div>
+  </button>`;
+function bvBList(list) {
+  const [lead, ...rest] = list;
+  const shown = Math.min(rest.length, BLOG_STEP + blogShown);
+  return `
+  <div class="w-full blog-root bv bv-b" data-scroller>
+    ${navBar()}
+    <div class="blog-band blog-band--paper bv-b-page">
+      <div class="bv-frame">
+        ${bvCrumbsList()}
+        <header class="bv-b-head bv-pad">
+          <h1 class="bv-h1 text-foreground rise">Blog</h1>
+          ${bvTabs('bv-b-tabs', false)}
+        </header>
+        ${lead ? `
+        <section class="bv-pad bv-b-cover-wrap">
+          <button data-blog="${lead.id}" class="bv-b-cover bv-over press group text-left">
+            ${bvPh(lead, 'bv-b-cover-ph', '(min-width: 1024px) 1392px, 100vw', true)}
+            <div class="bv-b-cover-copy">
+              <div class="bv-meta">${bvChip(lead)}<span class="t-single bv-on-img">${lead.date}</span></div>
+              <p class="bv-b-cover-title hm-story-title font-light bv-on-img">${blogEsc(lead.title[0])}</p>
+              <span class="bv-b-cta t-multiline">Tiếp tục đọc</span>
+            </div>
+          </button>
+        </section>` : ''}
+        <section class="bv-b-grid bv-pad">${rest.slice(0, shown).map((p, i) => (i % 6 === 0 ? bvBBig(p) : bvBSmall(p))).join('')}</section>
+        ${bvMore(list, shown)}
+      </div>
+    </div>
+    ${footer()}
+  </div>`;
+}
+function bvBDetail(p) {
+  const D = RESP.isDesktop, cta = bvBrandBtn(p), store = bvStore(p);
+  return `
+  <div class="w-full blog-root bv bv-b" data-scroller>
+    ${navBar()}
+    <article class="blog-band blog-band--paper bv-b-page">
+      <div class="bv-frame">
+        ${bvCrumbsPost(p)}
+        <header class="bv-pad bv-b-hero-wrap">
+          <div class="bv-b-hero bv-over rise">
+            ${bvPh(p, 'bv-b-hero-ph', '(min-width: 1440px) 1392px, 100vw', true)}
+            <div class="bv-b-hero-copy">
+              <div class="bv-meta">${bvChip(p)}<span class="t-single bv-on-img">${p.date}</span></div>
+              <h1 class="bv-b-hero-title bv-on-img" style="text-wrap:balance">${blogEsc(p.title[0])}</h1>
+            </div>
+          </div>
+        </header>
+        <p class="bv-b-stand font-light">${blogEsc(p.excerpt[0])}</p>
+        <div class="bv-b-body bv-pad">${bvBody(p, D)}</div>
+      </div>
+      ${store ? `<section class="blog-band blog-band--dark bv-b-store bv-pad">${store}</section>` : ''}
+      <div class="bv-frame bv-pad bv-b-foot">${cta}${bvShare()}</div>
+    </article>
+    <section class="blog-band blog-band--band bv-b-rel">
+      <div class="bv-frame bv-pad">
+        <h2 class="t-display-title font-light text-foreground">Bài viết liên quan</h2>
+        <div class="bv-b-relgrid">${blogRelated(p, 3).map(bvBSmall).join('')}</div>
+      </div>
+    </section>
+    ${footer()}
+  </div>`;
+}
+
+/* ══ C · THEO CHUYÊN MỤC — mỗi chuyên mục là một "kênh": bài mới nhất + 3 dải (Câu chuyện thương hiệu · Xu hướng & Phong cách · Tin tức & Sự kiện) ═════
+   Bấm tab / "Xem tất cả" → lưới riêng của chuyên mục (+ Xem thêm). Mobile: mỗi dải cuộn ngang; desktop: 4 thẻ một hàng.
+   Bài: cột bên trái dính khi cuộn (chuyên mục · ngày · hãng · nút · chia sẻ) trong thẻ viền + cột đọc → dải "bài viết liên quan". */
+const bvCCard = p => `
+  <button data-blog="${p.id}" class="bv-c-card press group text-left">
+    ${bvPh(p, 'bv-c-card-ph', '(min-width: 1024px) 330px, (min-width: 768px) 360px, 264px')}
+    <div class="bv-meta">${bvKick(p)}${bvDate(p)}</div>
+    <p class="bv-c-card-title t-section-title hm-story-title font-light blog-clamp-3 text-foreground">${blogEsc(p.title[0])}</p>
+  </button>`;
+function bvCList(list) {
+  const lead = list[0];
+  const cats = BLOG_CATS.map(c => c[0]);
+  const shown = Math.min(list.length, BLOG_STEP + 6 + blogShown);
+  const secHead = (c, all) => `
+    <div class="bv-c-sec-head bv-pad">
+      <div class="bv-c-sec-t"><span class="bv-c-mark" data-bcat="${c}"></span><h2 class="t-display-title font-light text-foreground">${blogCatLabel(c)}</h2></div>
+      ${all ? `<button data-blog-cat="${c}" class="bv-link t-multiline press">Xem tất cả</button>` : `<span class="t-single text-muted-foreground">${bvCount(c)}</span>`}
+    </div>`;
+  const body = blogCat
+    ? `
+    <section class="bv-c-sec blog-band blog-band--paper">
+      <div class="bv-frame">
+        ${secHead(blogCat, false)}
+        <div class="bv-c-grid bv-pad">${list.slice(0, shown).map(bvCCard).join('')}</div>
+        ${list.length > BLOG_STEP + 6 ? `
+        <div class="blog-more">
+          <p class="t-single text-muted-foreground">Đang xem ${shown} / ${list.length} bài viết</p>
+          ${list.length - shown > 0 ? `<button data-blog-more class="t-multiline h-12 px-8 rounded-xs border border-border font-medium text-foreground btn-o press">Xem thêm</button>` : ''}
+        </div>` : ''}
+      </div>
+    </section>`
+    : `
+    ${lead ? `
+    <section class="bv-c-lead bv-pad bv-frame">
+      <button data-blog="${lead.id}" class="bv-c-lead-btn press group text-left">
+        ${bvPh(lead, 'bv-c-lead-ph', '(min-width: 1024px) 800px, 100vw', true)}
+        <div class="bv-c-lead-copy blog-band blog-band--band">
+          <p class="t-single text-muted-foreground">Cập nhật gần nhất</p>
+          <div class="bv-meta">${bvKick(lead)}${bvDate(lead)}</div>
+          <p class="bv-t-xl hm-story-title font-light text-foreground">${blogEsc(lead.title[0])}</p>
+          <p class="t-lead blog-clamp-4 text-secondary-foreground">${blogEsc(lead.excerpt[0])}</p>
+          <span class="bv-link t-multiline">Tiếp tục đọc</span>
+        </div>
+      </button>
+    </section>` : ''}
+    ${cats.map((c, i) => `
+    <section class="bv-c-sec ${i % 2 === 0 ? 'blog-band blog-band--paper' : ''}">
+      <div class="bv-frame">
+        ${secHead(c, true)}
+        <div class="bv-c-rail bv-pad drag-x no-scrollbar">${BLOG_POSTS.filter(p => p.cats.includes(c) && p !== lead).slice(0, 6).map(bvCCard).join('')}</div>
+      </div>
+    </section>`).join('')}`;
+  return `
+  <div class="w-full blog-root bv bv-c" data-scroller>
+    ${navBar()}
+    <div class="bv-frame">
+      ${bvCrumbsList()}
+      <header class="bv-c-head bv-pad">
+        <h1 class="bv-h1 text-foreground rise">Blog</h1>
+        ${bvTabs('bv-c-tabs', true)}
+      </header>
+    </div>
+    ${body}
+    ${footer()}
+  </div>`;
+}
+function bvCDetail(p) {
+  const D = RESP.isDesktop, cta = bvBrandBtn(p), store = bvStore(p);
+  return `
+  <div class="w-full blog-root bv bv-c" data-scroller>
+    ${navBar()}
+    <article class="bv-frame">
+      ${bvCrumbsPost(p)}
+      <div class="bv-c-art bv-pad">
+        <aside class="bv-c-side blog-band blog-band--paper">
+          <div class="bv-c-meta">${bvKick(p)}${bvDate(p)}${p.brand ? `<span class="t-single text-secondary-foreground">${blogEsc(p.brand)}</span>` : ''}</div>
+          <div class="bv-c-act">${cta}${bvShare()}</div>
+        </aside>
+        <div class="bv-c-main">
+          <header class="bv-c-title rise">
+            <h1 class="bv-h1 text-foreground" style="text-wrap:balance">${blogEsc(p.title[0])}</h1>
+            <p class="bv-c-stand font-light">${blogEsc(p.excerpt[0])}</p>
+          </header>
+          <figure class="bv-c-hero">${blogImg(p.img, { sizes: '(min-width: 1440px) 880px, 100vw', alt: p.title[0], eager: true })}</figure>
+          <div class="bv-c-body">${bvBody(p, D)}</div>
+          ${store ? `<section class="bv-c-store">${store}</section>` : ''}
+        </div>
+      </div>
+    </article>
+    <section class="bv-c-rel blog-band blog-band--paper">
+      <div class="bv-frame">
+        <div class="bv-c-sec-head bv-pad"><h2 class="t-display-title font-light text-foreground">Bài viết liên quan</h2></div>
+        <div class="bv-c-rail bv-pad drag-x no-scrollbar">${blogRelated(p, 4).map(bvCCard).join('')}</div>
+      </div>
+    </section>
+    ${footer()}
+  </div>`;
+}
+
+/* ══ D · SỐ BÁO — mục lục chữ: STT + tiêu đề lớn + chuyên mục · ngày; rê chuột vào hàng thì ảnh + tóm tắt hiện ở cột phải (desktop) ══════════
+   Mobile / tablet: hàng chữ kèm ảnh nhỏ bên phải, không có cột xem trước. Hiện TẤT CẢ bài theo chuyên mục đang lọc (không phân trang — là mục lục).
+   Bài: "trang đôi" — trái là khối tiêu đề dính khi cuộn (chuyên mục · ngày · tiêu đề · tóm tắt · nút · chia sẻ), phải là ảnh + thân bài một cột. */
+const bvDRow = (p, i, D, on = i === 0) => `
+  <button data-blog="${p.id}" data-bvd-row="${p.id}" class="bv-d-row press group text-left${on ? ' is-on' : ''}">
+    <span class="bv-d-no t-lead">${String(i + 1).padStart(2, '0')}</span>
+    <div class="bv-d-row-copy">
+      <p class="bv-d-row-title ${D ? 't-display-title' : 't-block-title'} hm-story-title font-light text-foreground">${blogEsc(p.title[0])}</p>
+      <div class="bv-meta">${bvKick(p)}${bvDate(p)}</div>
+    </div>
+    ${bvPh(p, 'bv-d-thumb', '88px')}
+  </button>`;
+function bvDList(list) {
+  const D = RESP.isDesktop;
+  return `
+  <div class="w-full blog-root bv bv-d" data-scroller>
+    ${navBar()}
+    <div class="blog-band blog-band--paper bv-d-page">
+      <div class="bv-frame">
+        ${bvCrumbsList()}
+        <div class="bv-d-grid bv-pad">
+          <div class="bv-d-main">
+            <header class="bv-d-head">
+              <h1 class="bv-h1x text-foreground rise">Blog</h1>
+              ${bvTabs('bv-d-tabs', true)}
+            </header>
+            <section class="bv-d-index">${list.map((p, i) => bvDRow(p, i, D)).join('')}</section>
+          </div>
+          <aside class="bv-d-pv" aria-hidden="true">
+            ${list.map((p, i) => `
+            <div class="bv-d-pvi${i === 0 ? ' is-on' : ''}" data-pv="${p.id}">
+              ${bvPh(p, 'bv-d-pvph', '560px')}
+              <p class="bv-d-pvex t-lead text-secondary-foreground">${blogEsc(p.excerpt[0])}</p>
+            </div>`).join('')}
+          </aside>
+        </div>
+      </div>
+    </div>
+    ${footer()}
+  </div>`;
+}
+function bvDDetail(p) {
+  const D = RESP.isDesktop, cta = bvBrandBtn(p), store = bvStore(p);
+  return `
+  <div class="w-full blog-root bv bv-d" data-scroller>
+    ${navBar()}
+    <article class="blog-band blog-band--paper bv-d-page">
+      <div class="bv-frame">
+        ${bvCrumbsPost(p)}
+        <div class="bv-d-spread bv-pad">
+          <header class="bv-d-sidehead rise">
+            <div class="bv-d-sidehead-in">
+              <div class="bv-meta">${bvKick(p)}${bvDate(p)}${p.brand ? `<span class="t-single text-secondary-foreground">${blogEsc(p.brand)}</span>` : ''}</div>
+              <h1 class="bv-d-h1 text-foreground" style="text-wrap:balance">${blogEsc(p.title[0])}</h1>
+              <p class="bv-d-stand t-lead text-secondary-foreground">${blogEsc(p.excerpt[0])}</p>
+              <div class="bv-d-act">${cta}${bvShare()}</div>
+            </div>
+          </header>
+          <div class="bv-d-content">
+            <figure class="bv-d-hero">${blogImg(p.img, { sizes: '(min-width: 1440px) 780px, 100vw', alt: p.title[0], eager: true })}</figure>
+            <div class="bv-d-body">${bvBody(p, D)}</div>
+            ${store ? `<section class="bv-d-store">${store}</section>` : ''}
+            <div class="bv-d-foot">${cta}${bvShare()}</div>
+          </div>
+        </div>
+      </div>
+    </article>
+    <section class="bv-d-rel blog-band blog-band--paper">
+      <div class="bv-frame bv-pad">
+        <h2 class="t-display-title font-light text-foreground">Bài viết liên quan</h2>
+        <div class="bv-d-index bv-d-index--rel">${blogRelated(p, 3).map((r, i) => bvDRow(r, i, D, false)).join('')}</div>
+      </div>
+    </section>
+    ${footer()}
+  </div>`;
+}
+
+const bvList = () => ({ a: bvAList, b: bvBList, c: bvCList, d: bvDList })[blogVer](blogList());
+const bvDetail = () => ({ a: bvADetail, b: bvBDetail, c: bvCDetail, d: bvDDetail })[blogVer](blogPost(blogCur));
+/* Phương án D: rê chuột / focus vào hàng ⇒ đổi ảnh + tóm tắt ở cột xem trước (CSS chỉ hiện cột này từ 1024). */
+function bvWire(root) {
+  root.querySelectorAll('[data-bvd-row]').forEach(row => {
+    const on = () => {
+      const id = row.dataset.bvdRow;
+      root.querySelectorAll('.bv-d-pvi').forEach(x => x.classList.toggle('is-on', x.dataset.pv === id));
+      root.querySelectorAll('[data-bvd-row]').forEach(x => x.classList.toggle('is-on', x === row));
+    };
+    row.addEventListener('mouseenter', on);
+    row.addEventListener('focus', on);
+  });
+}
+/* BLOG-VER:JS:END */
 
 /* 02/12/2026 (user: "bản desktop chưa làm giống mobile hả" — sau lệnh giỏ MOBILE cùng ngày): món KHÔNG KHẢ DỤNG (hết hàng…) KHÔNG nằm lẫn trong danh sách mua nữa mà gom thành MỘT khối riêng "Sản phẩm không khả dụng",
    đặt NGAY DƯỚI hộp Quà tặng theo đơn hàng ở cột trái (anh em của #orderGift, NGOÀI #cartList): nút "Xóa tất cả" ở bên phải tiêu đề; MẶC ĐỊNH chỉ hiện 1 món, từ món thứ 2 ẩn sau nút "Xem thêm" (mở hết · bấm lại "Thu gọn").
@@ -20632,6 +21512,10 @@ function viewRegister() {
    (view 'otp' · 'setpass', biến authFlow, banner forgotEmailSent). Còn MỘT ô Email + nút "Gửi email" + nút "Huỷ" (đúng chữ + khoá I18N của mọi nút huỷ khác).
    Bấm gửi ([data-forgot-send]): kiểm email (chỉ khi "Kiểm lỗi nhập" BẬT) → quay 0,7 s → popup #mailPop "Gửi email thành công" (forgotMailOpen). Câu trong popup vẫn KHÔNG xác nhận
    email có tài khoản hay không ("Nếu có tài khoản…" — chống dò email, chốt 13/09). Liên kết trong email mở trang 'resetpw' (viewResetPw); demo mở bằng bánh răng → Liên kết đặt lại mật khẩu → Hợp lệ. */
+/* 13/12/2026 (user chọn phương án A, xem index.html cùng chỗ): dòng "Chưa có tài khoản? Đăng ký" dưới cụm nút — CHỈ ở màn Quên mật khẩu (khe 24 của khung);
+   KHÔNG có ở Đặt lại mật khẩu và Liên kết hết hạn / đã dùng / bị khoá. "Đăng ký" mở tab Đăng ký (data-auth-go giống hai tab); chữ tách hai phần để khớp khoá EN. */
+const authSignupLine = () => `
+    <p class="t-multiline text-center text-muted-foreground"><span>Chưa có tài khoản?</span> <button data-auth-go="register" class="text-foreground underline press">Đăng ký</button></p>`;
 function viewForgot() {
   return `
   <div class="flex flex-col gap-6 px-4 pt-6 pb-10">
@@ -20642,6 +21526,7 @@ function viewForgot() {
       ${abtn('Gửi email', 'data-forgot-send')}
       <button data-auth-go="login" class="t-multiline w-full h-11 rounded-xs border border-border bg-background text-foreground font-medium tracking-wide btn-o press">Huỷ</button>
     </div>
+    ${authSignupLine()}
   </div>`;
 }
 
@@ -23630,6 +24515,408 @@ function wireFilterBody(sh) {
   wireShoeUnits(sh);
 }
 
+/* CONTACT-VER:JS:BEGIN */
+/* ── TRANG LIÊN HỆ · 4 PHƯƠNG ÁN THIẾT KẾ (12/12/2026) — KHAI GIỐNG HỆT ở index.html và desktop.html ─────────────────────────────
+   User 12/12/2026: "dựng trang liên hệ luôn đi. cho tôi 4 phương án". Màn `contact`: mở từ chân trang (cột "Liên hệ với chúng tôi" → "Liên hệ", trước đây là chữ tĩnh), bánh răng "Trang Liên hệ" (data-contactver), #screen=contact.
+   `contactVer`: 'a' Hai cột (MẶC ĐỊNH) | 'b' Hotline trước | 'c' Chọn chủ đề trước | 'd' Trung tâm hỗ trợ. Đổi bằng bánh răng hoặc tham số ctx {v} của hash (đổi bản 768 giữ phương án). KHÔNG nhớ qua lần tải lại.
+   NỘI DUNG THẬT theo shop.dafc.com.vn/contact-us (đọc 12/12/2026): trụ sở Centec · hotline 19002666 · dafconline@dafc.com.vn · văn phòng Thứ Hai–Thứ Sáu 8:00–17:30 · form 10 chủ đề ("Dịch vụ" ở trang thật). Giờ đường dây nóng 8:30–22:00 lấy từ CHÂN TRANG của demo (trang thật chỉ ghi giờ văn phòng ⇒ hai khung giờ KHÁC NHAU, để riêng 2 dòng).
+   Trang thật KHÔNG có bản EN ⇒ mọi chữ EN ở CONTACT_I18N là DO MÌNH DỊCH, CHỜ DUYỆT. Fax 08 3825 7540 của trang thật KHÔNG đưa vào (đầu số 08 cũ); "Giới tính" của form thật BỎ (không cần để chuyển yêu cầu).
+   Form là DEMO: không gửi đi đâu. Kiểm lỗi theo công tắc "Kiểm lỗi nhập" (valOff): TẮT (mặc định) = bấm Gửi là ra màn "Đã gửi yêu cầu"; BẬT = họ tên · email · chủ đề · tiêu đề · nội dung bắt buộc, số điện thoại tuỳ chọn (như trang thật) nhưng nhập thì phải đúng định dạng.
+   DÙNG CHUNG với phần còn lại của demo: navBar() · footer() · cặp ô `field-float` (+ `is-btn` cho ô chọn) · setFieldErr / clearFieldErr / wireBlurCheck / FIELD_RULE · setPickLabel · localizeNew · I.chevD · bộ icon lưới 24 (path chép từ assets/icons/*.svg). Ô chọn mở bằng ĐÚNG công cụ từng khổ: mobile `__openPicker` (bottom sheet) · desktop `__openPickDD` (dropdown neo dưới ô) — hàm cvPick tự chọn theo cái nào có.
+   Mỗi phương án chỉ đổi BỐ CỤC + MẶT PHẲNG (lớp .cv-*): KHÔNG màu mới (thang pampas qua --cv-*), KHÔNG bóng, kẻ 1px. Khác biệt DUY NHẤT theo file: không có. */
+const CV_VERS = ['a', 'b', 'c', 'd'];
+const cvOk = v => CV_VERS.includes(v);
+let contactVer = 'a';   // 'a' | 'b' | 'c' | 'd' — xem khối TRANG LIÊN HỆ · 4 PHƯƠNG ÁN
+const CV_HOTLINE = '19002666';
+const CV_EMAIL = 'dafconline@dafc.com.vn';
+const CV_ADDR = 'Tòa nhà Centec, Tầng 3, 72-74 Nguyễn Thị Minh Khai, Phường Xuân Hòa, TP. Hồ Chí Minh';
+const CV_HOURS_LINE = '8:30 – 22:00';     // giờ đường dây nóng — theo chân trang demo
+const CV_HOURS_OFFICE = '08:00 – 17:30';   // giờ văn phòng — theo trang liên hệ thật (8 am – 5:30 pm)
+const CV_AREAS = ['Miền Bắc', 'Miền Nam'];
+/* [tên chủ đề, icon, lối tắt (route) nếu có câu trả lời sẵn] — 10 mục của ô "Dịch vụ" ở trang thật, chữ đã gọn lại. */
+const CV_TOPICS = [
+  ['Câu hỏi chung', 'info', 'faq'],
+  ['Sau khi bán hàng', 'shield', ''],
+  ['Khiếu nại về sản phẩm lỗi', 'alert', ''],
+  ['Trao đổi eCode, gift voucher, ưu đãi đặc biệt', 'gift', ''],
+  ['Khiếu nại về dịch vụ khách hàng', 'user', ''],
+  ['Điểm tích luỹ, kiểm tra thành viên', 'medal', 'membership'],
+  ['Hỗ trợ giao hàng', 'truck', 'track'],
+  ['Hỗ trợ thanh toán', 'card', 'faq'],
+  ['Hỗ trợ về quy trình khác', 'receipt', ''],
+  ['Khác', 'plus', ''],
+];
+/* Lối tắt tới các trang có sẵn: [route, tên (= nhãn ở chân trang), icon, mô tả]. */
+const CV_GO = [
+  ['faq', 'Câu hỏi thường gặp', 'info', 'Giải đáp những thắc mắc thường gặp'],
+  ['track', 'Tra cứu đơn hàng', 'truck', 'Xem trạng thái đơn bằng mã đơn hàng'],
+  ['membership', 'Chương trình thành viên', 'medal', 'Hạng, điểm tích luỹ và ưu đãi dành cho quý khách'],
+  ['stores', 'Danh sách cửa hàng', 'pin', 'Địa chỉ và giờ mở cửa của các cửa hàng'],
+];
+/* Icon lưới 24 · nét 1px · currentColor — path chép NGUYÊN từ assets/icons/*.svg (bộ 08–09/12). Thiếu phone / mail trong bộ ⇒ trang này không dùng icon điện thoại / thư. */
+const CV_IC = {
+  info: '<circle cx="12" cy="12" r="9.5"/><path d="M10.75 10.25H12v7.25"/><circle cx="12" cy="7.25" r="0.5"/>',
+  alert: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v8"/><circle cx="12" cy="17.25" r="0.5"/>',
+  shield: '<path d="M12 2.6l7.5 2.5v6.5c0 5.5-5.4 8.8-7.5 9.8-2.1-1-7.5-4.3-7.5-9.8V5.1Z"/>',
+  truck: '<path d="M15.5 17.5V5A1.5 1.5 0 0 0 14 3.5H4A1.5 1.5 0 0 0 2.5 5v12.5h2.268"/><path d="M15.5 7.5H18a3.5 3.5 0 0 1 3.5 3.5v6.5h-2.268M8.232 17.5h7.536"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
+  card: '<rect x="2.5" y="4.5" width="19" height="15" rx="1.5"/><path d="M2.5 8.5h19"/><circle cx="6.5" cy="15.5" r="1"/>',
+  medal: '<circle cx="12" cy="15.5" r="6"/><path d="M7.757 11.257L3.5 2.5h5l2.461 7.09M16.243 11.257L20.5 2.5h-5l-2.461 7.09"/><path d="M12 12.3L12.764 14.448L15.043 14.511L13.236 15.902L13.881 18.089L12 16.8L10.119 18.089L10.764 15.902L8.957 14.511L11.236 14.448Z"/>',
+  gift: '<path d="M2.5 11.5V9A1.5 1.5 0 0 1 4 7.5h16A1.5 1.5 0 0 1 21.5 9v2.5Z"/><path d="M4.5 11.5V20A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5v-8.5"/><path d="M12 7.5v14"/><path d="M12 7.5C9.5 7.5 6.5 6.8 6.5 4.75A2.25 2.25 0 0 1 8.75 2.5C10.8 2.5 12 4.8 12 7.5"/><path d="M12 7.5c2.5 0 5.5-.7 5.5-2.75A2.25 2.25 0 0 0 15.25 2.5C13.2 2.5 12 4.8 12 7.5"/>',
+  user: '<circle cx="12" cy="7" r="4.5"/><path d="M5 22v-4a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4"/>',
+  receipt: '<path d="M4.5 20.5V4A1.5 1.5 0 0 1 6 2.5h12A1.5 1.5 0 0 1 19.5 4v16.5l-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2Z"/><path d="M8 7.5h8M8 11h8M8 14.5h5"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  pin: '<path d="M12 21.2C12 21.2 5 15 5 9.5a7 7 0 0 1 14 0c0 5.5-7 11.7-7 11.7Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  arrow: '<path d="M3 12h17.5M15 6l5.293 5.293a1 1 0 0 1 0 1.414L15 18"/>',
+  success: '<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12l2.293 2.293a1 1 0 0 0 1.414 0L16.5 9"/>',
+};
+const cvIc = (n, s = 24) => `<svg class="cv-ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">${CV_IC[n] || ''}</svg>`;
+const cvEsc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const cvS = { topic: '', area: '' };   // lựa chọn đang giữ — dựng lại ở mỗi lần mở màn (screenCONTACT)
+
+/* ── Hàng thông tin ── */
+const cvRow = (k, v) => `<div class="cv-row"><p class="t-single cv-k">${k}</p><div class="t-lead cv-v">${v}</div></div>`;
+const cvTel = () => `<a class="cv-lnk" href="tel:${CV_HOTLINE}" data-i18n-skip>${CV_HOTLINE}</a>`;
+const cvMail = () => `<a class="cv-lnk" href="mailto:${CV_EMAIL}" data-i18n-skip>${CV_EMAIL}</a>`;
+const cvAddr = () => `<span data-i18n-skip>${CV_ADDR}</span>`;
+const cvLineHours = () => `<span class="t-multiline cv-k"><span>Giờ làm việc:</span> <span data-i18n-skip>${CV_HOURS_LINE}</span></span>`;
+const cvOfficeHours = () => `<span>Thứ Hai đến Thứ Sáu:</span> <span data-i18n-skip>${CV_HOURS_OFFICE}</span>`;
+/* all = đủ 4 hàng; rest = bỏ hàng Đường dây nóng (băng B đã có số to ở bên trái). */
+const cvInfo = (rest) => `
+  <div class="cv-dl">
+    ${cvRow('Địa chỉ', cvAddr())}
+    ${rest ? '' : cvRow('Đường dây nóng', `${cvTel()}<br>${cvLineHours()}`)}
+    ${cvRow('Email', cvMail())}
+    ${cvRow('Giờ làm việc của văn phòng', cvOfficeHours())}
+  </div>`;
+const cvGoRows = () => CV_GO.map(([r, t]) => `
+    <button type="button" data-cv-go="${r}" class="cv-go t-lead press"><span>${t}</span>${cvIc('arrow', 20)}</button>`).join('');
+
+/* ── Ô nhập: cùng khuôn `field-float` của Tài khoản / Thanh toán (cao 48 · nhãn nổi) ── */
+const cvInput = (key, label, o = {}) => {
+  const { type = 'text', mode = '', auto = '', rule = '' } = o;
+  return `
+      <div class="cv-fld${o.span ? ' cv-span' : ''}">
+        <div class="field-float">
+          <input id="cv-${key}" data-cvf="${key}" type="${type}"${mode ? ` inputmode="${mode}"` : ''}${auto ? ` autocomplete="${auto}"` : ''}${rule ? ` data-rule="${rule}"` : ''} maxlength="80" placeholder=" "
+                 class="t-multiline bg-background border rounded-xs px-2 text-foreground outline-none focus:border-primary transition-colors">
+          <label for="cv-${key}" class="text-muted-foreground">${label}</label>
+        </div>
+      </div>`;
+};
+const cvText = (key, label, o = {}) => `
+      <div class="cv-fld${o.span ? ' cv-span' : ''}">
+        <div class="field-float">
+          <textarea id="cv-${key}" data-cvf="${key}" rows="5" maxlength="1000" placeholder=" "
+                    class="t-multiline w-full bg-background border rounded-xs px-2 text-foreground outline-none focus:border-primary transition-colors resize-none"></textarea>
+          <label for="cv-${key}" class="text-muted-foreground">${label}</label>
+        </div>
+      </div>`;
+const cvPickF = (key, label, val, o = {}) => `
+      <div class="cv-fld${o.span ? ' cv-span' : ''}">
+        <div class="field-float is-btn${val ? ' is-filled' : ''}">
+          <button type="button" id="cv-pk-${key}" data-cv-pick="${key}" aria-haspopup="dialog" class="t-multiline bg-background border rounded-xs pl-2 pr-9 text-left flex items-center btn-o press transition-colors focus:border-primary">
+            <span class="pick-label truncate text-foreground">${val || ''}</span>
+          </button>
+          <label for="cv-pk-${key}" class="text-muted-foreground">${label}</label>
+          <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">${I.chevD('var(--general-primary)')}</span>
+        </div>
+      </div>`;
+/* o.cols: 1 = xếp dọc · mặc định 2 cột từ 768 · o.topic === false = không có ô chọn Chủ đề (phương án C chọn bằng ô bên trái). */
+function cvForm(o = {}) {
+  return `
+    <form class="cv-form" data-cv-form novalidate>
+      <div class="cv-grid${o.cols === 1 ? '' : ' is-2'}">
+        ${cvInput('name', 'Họ và tên', { auto: 'name' })}
+        ${cvInput('email', 'Email', { type: 'email', mode: 'email', auto: 'email', rule: 'email' })}
+        ${cvInput('phone', 'Số điện thoại', { type: 'tel', mode: 'tel', auto: 'tel', rule: 'phone' })}
+        ${cvPickF('area', 'Khu vực', cvS.area)}
+        ${o.topic === false ? '' : cvPickF('topic', 'Chủ đề', cvS.topic, { span: true })}
+        ${cvInput('subject', 'Tiêu đề', { span: true })}
+        ${cvText('msg', 'Nội dung', { span: true })}
+      </div>
+      <div class="cv-actions">
+        <button type="submit" class="cv-submit t-multiline h-12 px-8 rounded-xs bg-primary text-primary-foreground font-semibold btn-p press">Gửi</button>
+      </div>
+    </form>`;
+}
+const cvWrap = o => `<div data-cv-wrap data-cv-o='${JSON.stringify(o)}'>${cvForm(o)}</div>`;
+const cvDone = () => `
+    <div class="cv-done" role="status" tabindex="-1" data-cv-done>
+      <span class="cv-done-ic">${cvIc('success', 40)}</span>
+      <h2 class="cv-sec">Đã gửi yêu cầu</h2>
+      <p class="t-lead">Cảm ơn quý khách. DAFC đã nhận được thông tin và sẽ phản hồi qua email hoặc điện thoại sớm nhất.</p>
+      <button type="button" data-cv-again class="t-multiline h-12 px-8 rounded-xs border border-border font-medium text-foreground btn-o press">Gửi yêu cầu khác</button>
+    </div>`;
+const cvHead = () => `
+    <header class="cv-frame cv-head rise">
+      <h1 class="cv-h1">Liên hệ</h1>
+      <p class="t-lead cv-lead">Quý khách cần hỗ trợ về đơn hàng, sản phẩm hay chương trình thành viên? Hãy gọi cho DAFC, gửi email hoặc để lại câu hỏi bên dưới.</p>
+    </header>`;
+const cvShell = (v, body) => `
+  <div class="w-full min-h-screen bg-background cv cv-${v}" data-scroller data-cv-root>
+    ${navBar()}
+    ${body}
+    ${footer()}
+  </div>`;
+
+/* ══ A · HAI CỘT — form là trung tâm, thông tin + lối tắt đứng bên cạnh (mobile: form trước, thông tin sau) ══ */
+function cvA() {
+  return cvShell('a', `
+    ${cvHead()}
+    <div class="cv-frame">
+      <div class="cv-a-grid">
+        <section class="cv-a-main">
+          <h2 class="cv-sec">Gửi câu hỏi cho chúng tôi</h2>
+          ${cvWrap({})}
+        </section>
+        <aside class="cv-a-aside">
+          <div class="cv-a-quick">
+            <h2 class="cv-sec">Trụ sở chính DAFC</h2>
+            ${cvInfo()}
+          </div>
+          <div class="cv-a-quick">
+            <h2 class="cv-sec">Hỗ trợ nhanh</h2>
+            <div class="cv-golist">${cvGoRows()}</div>
+          </div>
+        </aside>
+      </div>
+    </div>`);
+}
+
+/* ══ B · HOTLINE TRƯỚC — băng tối: số điện thoại to + 2 nút Gọi / Email; form đứng sau, một cột ══ */
+function cvB() {
+  return cvShell('b', `
+    <section class="cv-b-hero">
+      <div class="cv-frame cv-b-hero-in">
+        <div class="cv-b-call">
+          <h1 class="cv-h1">Liên hệ</h1>
+          <p class="t-lead cv-lead">Quý khách cần hỗ trợ về đơn hàng, sản phẩm hay chương trình thành viên? Hãy gọi cho DAFC, gửi email hoặc để lại câu hỏi bên dưới.</p>
+          <p class="t-single cv-k">Đường dây nóng</p>
+          <a class="cv-b-num" href="tel:${CV_HOTLINE}" data-i18n-skip>${CV_HOTLINE}</a>
+          ${cvLineHours()}
+          <div class="cv-b-btns">
+            <a class="cv-btn-light t-multiline font-semibold press" href="tel:${CV_HOTLINE}">Gọi ngay</a>
+            <a class="cv-btn-ghost t-multiline press" href="mailto:${CV_EMAIL}">Gửi email</a>
+          </div>
+        </div>
+        <div>
+          <h2 class="cv-sec" style="margin-bottom:16px">Trụ sở chính DAFC</h2>
+          ${cvInfo(true)}
+        </div>
+      </div>
+    </section>
+    <div class="cv-frame">
+      <section class="cv-b-form">
+        <h2 class="cv-sec">Gửi câu hỏi cho chúng tôi</h2>
+        ${cvWrap({ cols: 1 })}
+      </section>
+      <section class="cv-b-more">
+        <h2 class="cv-sec" style="margin-bottom:8px">Hỗ trợ nhanh</h2>
+        <div class="cv-golist">${cvGoRows()}</div>
+      </section>
+    </div>`);
+}
+
+/* ══ C · CHỌN CHỦ ĐỀ TRƯỚC — 10 chủ đề (mobile: lưới ô · desktop: danh sách bên trái), form bên phải theo chủ đề đã chọn ══ */
+const cvHintHTML = t => {
+  const r = (CV_TOPICS.find(x => x[0] === t) || [])[2];
+  const g = r && CV_GO.find(x => x[0] === r);
+  return g ? `<span>Xem nhanh:</span> <button type="button" data-cv-go="${r}" class="cv-lnk press">${g[1]}</button>` : '';
+};
+function cvC() {
+  return cvShell('c', `
+    ${cvHead()}
+    <div class="cv-frame">
+      <div class="cv-c-grid">
+        <section class="cv-c-pick">
+          <h2 class="cv-sec">Quý khách cần hỗ trợ về điều gì?</h2>
+          <div class="cv-topics" role="group" aria-label="Chủ đề">
+            ${CV_TOPICS.map(([t, ic]) => `
+            <button type="button" data-cv-topic="${cvEsc(t)}" aria-pressed="${t === cvS.topic}" class="cv-topic press${t === cvS.topic ? ' is-on' : ''}">
+              <span class="cv-topic-ic">${cvIc(ic)}</span>
+              <span class="t-lead">${t}</span>
+            </button>`).join('')}
+          </div>
+        </section>
+        <section class="cv-c-panel">
+          <div class="cv-c-now">
+            <p class="t-single cv-k">Chủ đề</p>
+            <p class="cv-sec" data-cv-now>${cvS.topic}</p>
+            <p class="t-multiline cv-hint" data-cv-hint>${cvHintHTML(cvS.topic)}</p>
+          </div>
+          ${cvWrap({ topic: false })}
+          <div class="cv-c-contact">
+            <p class="t-multiline cv-k"><span>Đường dây nóng:</span> ${cvTel()}</p>
+            <p class="t-multiline cv-k"><span>Email:</span> ${cvMail()}</p>
+          </div>
+        </section>
+      </div>
+    </div>`);
+}
+
+/* ══ D · TRUNG TÂM HỖ TRỢ — lối tắt tự phục vụ lên đầu (giảm tải hotline), rồi băng kem: thông tin trực tiếp + form ══ */
+function cvD() {
+  return cvShell('d', `
+    ${cvHead()}
+    <div class="cv-frame">
+      <h2 class="cv-sec" style="margin-bottom:16px">Hỗ trợ nhanh</h2>
+      <div class="cv-d-cards">
+        ${CV_GO.map(([r, t, ic, d]) => `
+        <button type="button" data-cv-go="${r}" class="cv-card press">
+          <span class="cv-card-ic">${cvIc(ic)}</span>
+          <span class="cv-card-tx"><span class="t-block-title cv-card-t">${t}</span><span class="t-multiline cv-k">${d}</span></span>
+          <span class="cv-card-arrow">${cvIc('arrow', 20)}</span>
+        </button>`).join('')}
+      </div>
+    </div>
+    <div class="cv-d-gap"></div>
+    <section class="cv-d-band">
+      <div class="cv-frame cv-d-band-in">
+        <div class="cv-d-info">
+          <h2 class="cv-sec">Liên hệ trực tiếp</h2>
+          ${cvInfo()}
+        </div>
+        <div class="cv-d-form">
+          <h2 class="cv-sec">Gửi câu hỏi cho chúng tôi</h2>
+          ${cvWrap({})}
+        </div>
+      </div>
+    </section>`);
+}
+
+function screenCONTACT() {
+  cvS.topic = ''; cvS.area = '';
+  if (contactVer === 'c') cvS.topic = CV_TOPICS[0][0];   // C luôn có một chủ đề đang chọn
+  return { a: cvA, b: cvB, c: cvC, d: cvD }[cvOk(contactVer) ? contactVer : 'a']();
+}
+
+/* ── Hành vi ── */
+function cvTopicSet(v) {
+  cvS.topic = v;
+  const root = document.querySelector('[data-cv-root]');
+  if (!root) return;
+  root.querySelectorAll('[data-cv-topic]').forEach(b => { const on = b.dataset.cvTopic === v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  const pb = root.querySelector('[data-cv-pick="topic"]');
+  if (pb) { setPickLabel(pb, v); localizeNew(pb); clearFieldErr(pb); }
+  const now = root.querySelector('[data-cv-now]');
+  if (now) { now.textContent = v; localizeNew(now); }
+  const h = root.querySelector('[data-cv-hint]');
+  if (h) { h.innerHTML = cvHintHTML(v); localizeNew(h); }
+}
+/* Mobile / tablet: bảng form nằm DƯỚI lưới chủ đề, chạm ô xong thì cuộn xuống đúng bảng (desktop ≥ 1024 bảng nằm bên phải, đã thấy sẵn nên không cuộn). */
+function cvToPanel() {
+  const p = document.querySelector('.cv-c-panel');
+  if (p && p.getBoundingClientRect().top > innerHeight * 0.7) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function cvPick(btn) {
+  const isT = btn.dataset.cvPick === 'topic';
+  const opts = isT ? CV_TOPICS.map(t => t[0]) : CV_AREAS;
+  const cur = isT ? cvS.topic : cvS.area;
+  const cb = v => {
+    if (isT) { cvTopicSet(v); return; }
+    cvS.area = v; setPickLabel(btn, v); localizeNew(btn); clearFieldErr(btn);
+  };
+  if (window.__openPickDD) window.__openPickDD(btn, opts, cur, cb, { search: false });   // desktop: dropdown neo dưới ô
+  else window.__openPicker(isT ? 'Chọn chủ đề' : 'Chọn khu vực', opts, cur, cb, { search: false });   // mobile: bottom sheet
+}
+function cvSubmit(form) {
+  const g = k => form.querySelector(`[data-cvf="${k}"]`);
+  const tb = form.querySelector('[data-cv-pick="topic"]');
+  if (valOff()) form.querySelectorAll('.fld-err').forEach(clearFieldErr);   // Kiểm lỗi nhập TẮT: bỏ mọi kiểm (như các form khác)
+  else {
+    [
+      [g('name'), v => !!v.trim(), 'Vui lòng nhập họ và tên'],
+      [g('email'), FIELD_RULE.email[0], FIELD_RULE.email[1]],
+      [g('phone'), v => !v.trim() || FIELD_RULE.phone[0](v), FIELD_RULE.phone[1]],   // số điện thoại tuỳ chọn (trang thật không bắt buộc)
+      [g('subject'), v => !!v.trim(), 'Vui lòng nhập tiêu đề'],
+      [g('msg'), v => !!v.trim(), 'Vui lòng nhập nội dung'],
+    ].forEach(([el, ok, msg]) => { if (!el) return; if (ok(el.value)) clearFieldErr(el); else setFieldErr(el, msg); });
+    if (tb) { if (cvS.topic) clearFieldErr(tb); else setFieldErr(tb, 'Vui lòng chọn chủ đề'); }
+    const first = form.querySelector('.fld-err');
+    if (first) { first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  }
+  const wrap = form.closest('[data-cv-wrap]');
+  wrap.innerHTML = cvDone();
+  localizeNew(wrap);
+  const d = wrap.querySelector('[data-cv-done]');
+  if (d) { d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+function cvAgain(wrap) {
+  if (!wrap) return;
+  let o = {};
+  try { o = JSON.parse(wrap.dataset.cvO || '{}'); } catch (e) { /* mặc định */ }
+  cvS.area = ''; if (o.topic !== false) cvS.topic = '';   // C giữ chủ đề đang chọn ở ô bên trái
+  wrap.innerHTML = cvForm(o);
+  wireBlurCheck(wrap);
+  localizeNew(wrap);
+  const n = wrap.querySelector('[data-cvf="name"]');
+  if (n) n.focus({ preventScroll: true });
+}
+if (!window.__cvWired) {
+  window.__cvWired = true;
+  /* Uỷ quyền ở document: màn vẽ lại mỗi lần go(), và phần ruột form bị thay innerHTML sau khi gửi. */
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (current !== 'contact' || !t || !t.closest) return;
+    const pk = t.closest('[data-cv-pick]'); if (pk) { cvPick(pk); return; }
+    const tp = t.closest('[data-cv-topic]'); if (tp) { cvTopicSet(tp.dataset.cvTopic); cvToPanel(); return; }
+    const gt = t.closest('[data-cv-go]'); if (gt) { go(gt.dataset.cvGo); return; }
+    if (t.closest('[data-cv-again]')) cvAgain(t.closest('[data-cv-wrap]'));
+  });
+  document.addEventListener('submit', e => {
+    const f = current === 'contact' && e.target && e.target.closest ? e.target.closest('[data-cv-form]') : null;
+    if (!f) return;
+    e.preventDefault();
+    cvSubmit(f);
+  });
+}
+/* Chữ EN — 42 chuỗi MỚI, DO MÌNH DỊCH (trang thật không có bản EN), CHỜ DUYỆT. Dùng lại khoá có sẵn của demo (KHÔNG khai lại ở đây): 'Liên hệ' → Contact · 'Địa chỉ' → Address · 'Email' · 'Họ và tên' · 'Số điện thoại' → Mobile phone number · 'Khu vực' → Area · 'Khác' · 'Gửi email' → Send email. */
+const CONTACT_I18N = {
+  'Quý khách cần hỗ trợ về đơn hàng, sản phẩm hay chương trình thành viên? Hãy gọi cho DAFC, gửi email hoặc để lại câu hỏi bên dưới.': 'Need help with an order, a product or your membership? Call DAFC, send an email or leave your question below.',
+  'Gửi câu hỏi cho chúng tôi': 'Send us a question',
+  'Trụ sở chính DAFC': 'DAFC Head Office',
+  'Đường dây nóng': 'Hotline',
+  'Đường dây nóng:': 'Hotline:',
+  'Giờ làm việc:': 'Working hours:',
+  'Giờ làm việc của văn phòng': 'Office hours',
+  'Thứ Hai đến Thứ Sáu:': 'Monday to Friday:',
+  'Email:': 'Email:',
+  'Hỗ trợ nhanh': 'Quick help',
+  'Miền Bắc': 'North',
+  'Miền Nam': 'South',
+  'Chủ đề': 'Topic',
+  'Tiêu đề': 'Subject',
+  'Nội dung': 'Message',
+  'Gửi': 'Send',
+  'Câu hỏi chung': 'General enquiry',
+  'Sau khi bán hàng': 'After-sales',
+  'Khiếu nại về sản phẩm lỗi': 'Defective product complaint',
+  'Trao đổi eCode, gift voucher, ưu đãi đặc biệt': 'eCode, gift voucher and special offer requests',
+  'Khiếu nại về dịch vụ khách hàng': 'Customer service complaint',
+  'Điểm tích luỹ, kiểm tra thành viên': 'Points and membership check',
+  'Hỗ trợ giao hàng': 'Delivery support',
+  'Hỗ trợ thanh toán': 'Payment support',
+  'Hỗ trợ về quy trình khác': 'Other process support',
+  'Chọn chủ đề': 'Select a topic',
+  'Chọn khu vực': 'Select a region',
+  'Vui lòng nhập họ và tên': 'Please enter your full name',
+  'Vui lòng chọn chủ đề': 'Please select a topic',
+  'Vui lòng nhập tiêu đề': 'Please enter a subject',
+  'Vui lòng nhập nội dung': 'Please enter your message',
+  'Đã gửi yêu cầu': 'Request sent',
+  'Cảm ơn quý khách. DAFC đã nhận được thông tin và sẽ phản hồi qua email hoặc điện thoại sớm nhất.': 'Thank you. DAFC has received your details and will reply by email or phone as soon as possible.',
+  'Gửi yêu cầu khác': 'Send another request',
+  'Gọi ngay': 'Call now',
+  'Quý khách cần hỗ trợ về điều gì?': 'What do you need help with?',
+  'Xem nhanh:': 'Quick link:',
+  'Liên hệ trực tiếp': 'Contact us directly',
+  'Giải đáp những thắc mắc thường gặp': 'Answers to common questions',
+  'Xem trạng thái đơn bằng mã đơn hàng': 'Check your order status with your order number',
+  'Hạng, điểm tích luỹ và ưu đãi dành cho quý khách': 'Tiers, points and benefits for our members',
+  'Địa chỉ và giờ mở cửa của các cửa hàng': 'Store addresses and opening hours',
+};
+/* CONTACT-VER:JS:END */
+
 /* ════════════════════════════════════════════════════════════════
    ROUTER + BEHAVIOUR
 ════════════════════════════════════════════════════════════════ */
@@ -25506,6 +26793,7 @@ const RENDER = {
   carrier: screenCARRIER,   // 18/11/2026: trang theo dõi vận đơn của bên thứ 3 (mô phỏng) — xem khối trước screenTRACK
   stores: screenSTORES,   // 19/11/2026: trang Địa chỉ cửa hàng (chân trang → Danh sách cửa hàng) — xem khối trước screenTRACK
   about: screenABOUT,   // 07/12/2026: trang Về DAFC / About us (chân trang → Thông tin về DAFC); 08/12/2026: bản «Toàn cảnh» do user chọn trong 3 bản thiết kế — xem khối "TRANG VỀ DAFC / ABOUT US" trước screenTRACK
+  contact: screenCONTACT,   // 12/12/2026: trang Liên hệ — 4 phương án (chân trang → Liên hệ), xem khối TRANG LIÊN HỆ · 4 PHƯƠNG ÁN CONTACT-VER:HOOK
   /* 22/10/2026: trang Blog + bài viết — xem khối "TRANG BLOG" trước screenCART. blogDetail với id lạ (hash / ngữ cảnh hỏng) → trang 404. */
   blog: screenBLOG, blogDetail: () => (blogPost(blogCur) ? screenBLOGDETAIL() : screenNOTFOUND()),
   checkout: screenCHECKOUT, done: screenDONE, pay: screenPAY, track: screenTRACK,
@@ -26012,6 +27300,7 @@ let LANG = 'vi';
 const I18N = {
   /* 22/10/2026 — trang Blog + Blog detail. Tiêu đề · tóm tắt · tên chuyên mục của 19 bài THẬT đi bằng BLOG_I18N (blog-data.js, bản EN chính thức của site); THÂN BÀI không qua bảng này (hai cây DOM vi / en — xem blogTwin). Các chuỗi khung trang ở dòng dưới; 'Blog' viết y nhau ở 2 ngôn ngữ; dòng đếm bài đi bằng luật regex (I18N_RE). */
   ...BLOG_I18N,
+  ...CONTACT_I18N,   // 12/12/2026: chữ EN trang Liên hệ — DO MÌNH DỊCH, CHỜ DUYỆT CONTACT-VER:HOOK
   'Tất cả':'All', 'Cập nhật gần nhất':'Latest updates', 'Tiếp tục đọc':'Continue reading', 'Xem thương hiệu':'View brand', 'Bài viết liên quan':'Related articles', 'Chia sẻ':'Share', 'Chia sẻ qua Facebook':'Share via Facebook', 'Chia sẻ qua Zalo':'Share via Zalo', 'Sao chép liên kết':'Copy link', 'Đã sao chép liên kết':'Link copied',
   /* 10/10/2026 — bịt 3 chỗ trống EN mà Bảng 5 'Nội dung VI–EN' còn báo thiếu.
      Dòng GPĐKKD đầy đủ nằm ở chân trang desktop; dòng ưu đãi PDP lệch khoá vì dấu
@@ -26600,6 +27889,7 @@ const I18N = {
   '© 2026 DAFC — Công Ty Cổ Phần Thời trang và Mỹ phẩm Duy Anh':'© 2026 DAFC — Duy Anh Fashion & Cosmetics JSC',
 
   // ── Khuyến mãi ──
+  'Mua thêm giảm thêm':'Buy more save more',   // 14/12/2026 — mục "Ưu đãi" của mega Khuyến mãi (sheet "Menu sale"); 'Online Exclusive Sale' giữ nguyên ở cả 2 ngôn ngữ
   'Miễn phí vận chuyển':'Free shipping', 'cho đơn hàng từ 8 triệu':'on orders over 8 million',
   'Miễn phí vận chuyển cho đơn hàng từ 8 triệu':'Free shipping on orders over 8 million',
   'Freeship cho đơn từ 2 triệu':'Free shipping on orders over 2 million',
@@ -33405,6 +34695,30 @@ document.body.insertAdjacentHTML('beforeend', `
         </div>
       </div>
       <div class="h-px bg-border mx-3"></div>
+      <!-- TRANG BLOG (11/12/2026, user: "cái bộ trang blog á, tạo cho tôi 4 phương án nhé") BLOG-VER:HOOK — công tắc 4 phương án thiết kế cho danh sách Blog + bài Blog detail (cả 2 khổ). Mặc định "Hiện tại" = bản đang chạy. Bấm xong tự mở lại trang Blog (đang ở bài thì dựng lại bài). -->
+      <div class="px-3 pt-3 pb-2">
+        <p class="t-multiline tracking-[0.12em] text-muted-foreground">Trang Blog</p>
+        <p class="t-single sp-note text-muted-foreground">Blog + bài viết: Hiện tại · A Báo in · B Bìa tạp chí · C Theo chuyên mục · D Số báo.</p>
+      </div>
+      <div class="px-3 pb-3">
+        <div class="flex p-0.5 rounded-full bg-secondary" role="group" aria-label="Trang Blog">
+          ${[['cur','Hiện tại'],['a','A'],['b','B'],['c','C'],['d','D']].map(([id, label]) => `
+            <button data-blogver="${id}" class="t-multiline blogveropt flex-1 h-8 rounded-full transition-colors press ${id === blogVer ? 'bg-background text-foreground font-medium shadow-sm' : 'text-muted-foreground'}">${label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="h-px bg-border mx-3"></div>
+      <!-- TRANG LIÊN HỆ (12/12/2026, user: "dựng trang liên hệ luôn đi. cho tôi 4 phương án") CONTACT-VER:HOOK — công tắc 4 phương án thiết kế; bấm là MỞ luôn trang Liên hệ ở phương án đó. Bình thường trang mở từ chân trang → "Liên hệ" (mặc định A). -->
+      <div class="px-3 pt-3 pb-2">
+        <p class="t-multiline tracking-[0.12em] text-muted-foreground">Trang Liên hệ</p>
+        <p class="t-single sp-note text-muted-foreground">Bấm để MỞ trang Liên hệ: A Hai cột · B Hotline trước · C Chọn chủ đề trước · D Trung tâm hỗ trợ.</p>
+      </div>
+      <div class="px-3 pb-3">
+        <div class="flex p-0.5 rounded-full bg-secondary" role="group" aria-label="Trang Liên hệ">
+          ${[['a','A'],['b','B'],['c','C'],['d','D']].map(([id, label]) => `
+            <button data-contactver="${id}" class="t-multiline contactveropt flex-1 h-8 rounded-full transition-colors press ${id === contactVer ? 'bg-background text-foreground font-medium shadow-sm' : 'text-muted-foreground'}">${label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="h-px bg-border mx-3"></div>
       <!-- TÀI KHOẢN (16/10/2026, lô 4 "Cần bổ sung" · ACC-22 · 26 · 29 · 37) — công cụ của người xem demo: hạng thành viên, dữ liệu tài khoản (khách mới · điểm sắp hết hạn), sổ địa chỉ đầy. Mặc định là bộ dữ liệu cũ. Đổi xong tự mở tab liên quan nếu đã đăng nhập. -->
       <div class="px-3 pt-3 pb-2">
         <p class="t-multiline tracking-[0.12em] text-muted-foreground">Hạng thành viên</p>
@@ -33692,7 +35006,7 @@ document.body.insertAdjacentHTML('beforeend', `
   /* Hết phiên ngay (16/10/2026): đóng panel rồi mở hộp thoại, đợi panel khép xong (~0,26 s) cho người xem thấy hộp thoại, không phải hai lớp chồng nhau. */
   panel.querySelectorAll('[data-sim-session]').forEach(btn => btn.addEventListener('click', () => { closeP(); setTimeout(sessionExpire, 260); }));
   /* Lô 2 "Cần bổ sung" (16/10/2026): công tắc Tình huống đăng nhập / Mã OTP đổi biến toàn cục (loginSim / otpSim) và dọn bộ đếm; 3 nút "Liên kết đặt lại mật khẩu" MỞ trang tương ứng (không phải công tắc). */
-  [['data-loginsim', 'loginsim', v => { loginSim = v; loginFails = 0; loginLocked = false; authMsgClear(); }], ['data-otpsim', 'otpsim', v => { otpSim = v; otpFails = 0; }], ['data-pbhsim', 'pbhsim', v => { pbhSim = v; }], ['data-tiersim', 'tiersim', v => { setMemberTier(v); closeP(); setTimeout(() => accGearGo('member'), 260); }], ['data-accdata', 'accdata', v => { accDemoData = v; accDemoApply('data'); closeP(); setTimeout(() => (v === 'expiring' ? accGearGo('member', 'points') : accGearGo('orders')), 260); }], ['data-offstore', 'offstore', v => { offStoreMode = v; ordersChannel = 'offline'; closeP(); setTimeout(() => accGearGo('orders'), 260); }], ['data-accaddr', 'accaddr', v => { accDemoAddr = v; accDemoApply('addr'); closeP(); setTimeout(() => accGearGo('address'), 260); }], ['data-oossim', 'oossim', v => { oosSim = v; }], ['data-failwhy', 'failwhy', v => { payFailWhy = v; if (current === 'pay' && payStage === 'fail') go('pay', { force: true }); }], ['data-shipsim', 'shipsim', v => { shipSim = v; const r = document.querySelector('[data-screen="checkout"]'); if (r) rerenderCheckout(r); }], ['data-tracksim', 'tracksim', v => { trackSim = v; closeP(); setTimeout(trackGearGo, 260); }], ['data-imgsim', 'imgsim', v => { imgSim = v; imgSimApply(); }], ['data-colorsim', 'colorsim', v => { colorSim = v; closeP(); setTimeout(colorSimApply, 260); }], ['data-cartsim', 'cartsim', v => { cartSim = v; closeP(); setTimeout(cartSimApply, 260); }], ['data-valsim', 'valsim', v => { valSim = v; closeP(); setTimeout(valSimApply, 260); }]].forEach(([attr, key, set]) => {
+  [['data-contactver', 'contactver', v => { contactVer = v; closeP(); setTimeout(() => go('contact', { force: true }), 260); }], ['data-blogver', 'blogver', v => { blogVer = v; closeP(); setTimeout(() => go(current === 'blogDetail' ? 'blogDetail' : 'blog', { force: true }), 260); }], ['data-loginsim', 'loginsim', v => { loginSim = v; loginFails = 0; loginLocked = false; authMsgClear(); }], ['data-otpsim', 'otpsim', v => { otpSim = v; otpFails = 0; }], ['data-pbhsim', 'pbhsim', v => { pbhSim = v; }], ['data-tiersim', 'tiersim', v => { setMemberTier(v); closeP(); setTimeout(() => accGearGo('member'), 260); }], ['data-accdata', 'accdata', v => { accDemoData = v; accDemoApply('data'); closeP(); setTimeout(() => (v === 'expiring' ? accGearGo('member', 'points') : accGearGo('orders')), 260); }], ['data-offstore', 'offstore', v => { offStoreMode = v; ordersChannel = 'offline'; closeP(); setTimeout(() => accGearGo('orders'), 260); }], ['data-accaddr', 'accaddr', v => { accDemoAddr = v; accDemoApply('addr'); closeP(); setTimeout(() => accGearGo('address'), 260); }], ['data-oossim', 'oossim', v => { oosSim = v; }], ['data-failwhy', 'failwhy', v => { payFailWhy = v; if (current === 'pay' && payStage === 'fail') go('pay', { force: true }); }], ['data-shipsim', 'shipsim', v => { shipSim = v; const r = document.querySelector('[data-screen="checkout"]'); if (r) rerenderCheckout(r); }], ['data-tracksim', 'tracksim', v => { trackSim = v; closeP(); setTimeout(trackGearGo, 260); }], ['data-imgsim', 'imgsim', v => { imgSim = v; imgSimApply(); }], ['data-colorsim', 'colorsim', v => { colorSim = v; closeP(); setTimeout(colorSimApply, 260); }], ['data-cartsim', 'cartsim', v => { cartSim = v; closeP(); setTimeout(cartSimApply, 260); }], ['data-valsim', 'valsim', v => { valSim = v; closeP(); setTimeout(valSimApply, 260); }]].forEach(([attr, key, set]) => {
     panel.querySelectorAll('[' + attr + ']').forEach(btn => btn.addEventListener('click', () => {
       set(btn.dataset[key]);
       panel.querySelectorAll('[' + attr + ']').forEach(x => {
@@ -36205,9 +37519,10 @@ function navCarry() {
   try {
     if (current === 'plp') return JSON.stringify({ m: plpMode, f: plpFilters });
     if (current === 'pdp') return JSON.stringify({ i: pdpIdx });
-    if (current === 'blog') return JSON.stringify({ c: blogCat });          // 22/10/2026: chuyên mục Blog đang lọc
-    if (current === 'blogDetail') return JSON.stringify({ b: blogCur });   // 22/10/2026: bài đang mở
+    if (current === 'blog') return JSON.stringify({ c: blogCat, v: blogVer });          // 22/10/2026: chuyên mục Blog đang lọc
+    if (current === 'blogDetail') return JSON.stringify({ b: blogCur, v: blogVer });   // 22/10/2026: bài đang mở
     if (current === 'carrier') return JSON.stringify({ o: carrierFor.id, k: carrierFor.k });   // 18/11/2026: trang bên vận chuyển — đơn + kiện đang xem
+    if (current === 'contact') return JSON.stringify({ v: contactVer });   // CONTACT-VER:HOOK
     if (current === 'stores') return JSON.stringify({ b: stBrand, c: stCity });   // 19/11/2026: trang Địa chỉ cửa hàng — bộ lọc đang chọn
   } catch (e) { /* không đóng gói được thì thôi, bản kia dựng mặc định */ }
   return '';
@@ -36216,8 +37531,9 @@ function navRestore(screen, raw) {
   try {
     const o = JSON.parse(raw);
     if (!o || typeof o !== 'object') return;
-    if (screen === 'blog') { if (typeof o.c === 'string' && BLOG_CATS.some(c => c[0] === o.c)) blogCat = o.c; return; }
-    if (screen === 'blogDetail') { if (typeof o.b === 'string' && blogPost(o.b)) blogCur = o.b; return; }
+    if (screen === 'blog') { if (bvOk(o.v)) blogVer = o.v; if (typeof o.c === 'string' && BLOG_CATS.some(c => c[0] === o.c)) blogCat = o.c; return; }
+    if (screen === 'blogDetail') { if (bvOk(o.v)) blogVer = o.v; if (typeof o.b === 'string' && blogPost(o.b)) blogCur = o.b; return; }
+    if (screen === 'contact') { if (cvOk(o.v)) contactVer = o.v; return; }   // CONTACT-VER:HOOK
     if (screen === 'stores') { if (typeof o.b === 'string' && stBrandOpts().includes(o.b)) stBrand = o.b === ST_ALL_BRAND ? '' : o.b; if (typeof o.c === 'string' && stCityOpts().includes(o.c)) stCity = o.c === ST_ALL_CITY ? '' : o.c; return; }   // 19/11/2026: chỉ nhận hãng / khu vực có trong danh sách
     if (screen === 'carrier') { if (typeof o.o === 'string' && ORDERS.some(x => x.id === o.o && carrierParcels(x).length)) carrierFor = { id: o.o, k: Number.isInteger(+o.k) ? +o.k : -1 }; return; }   // 18/11/2026: chỉ nhận đơn CÓ THẬT và có mã vận đơn
     if (screen === 'pdp') {
